@@ -1,0 +1,44 @@
+:root {
+  --signal: #ffcb05;
+  --ink: #14161a;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  min-height: 100vh;
+  background: var(--signal);
+  color: var(--ink);
+  font-family: var(--font-anek), system-ui, sans-serif;
+}
+main {
+  max-width: 64rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+}
+.brand {
+  font-weight: 800;
+  font-stretch: 125%;
+}
+h1 {
+  font-size: clamp(2.75rem, 9vw, 6.5rem);
+  font-weight: 800;
+  font-stretch: 115%;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.lead {
+  max-width: 34rem;
+  font-size: 1.35rem;
+  line-height: 1.45;
+}
+.status {
+  border-top: 3px solid var(--ink);
+  padding-top: 1rem;
+}
