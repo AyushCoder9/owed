@@ -1,11 +1,11 @@
 "use client";
-import NumberFlow from "@number-flow/react";
 import { showValue } from "@owed/ai";
-import { addDays, type Cond, daysBetween, decide, decidingFacts, digitsOf, factDef, type FactKey, type FactMap, fact, type ProofNode } from "@owed/core";
+import { addDays, type Cond, daysBetween, decide, decidingFacts, factDef, type FactKey, type FactMap, fact, type ProofNode } from "@owed/core";
 import { RULES } from "@owed/rules";
 import { useMemo, useState } from "react";
 import { tx, useLang } from "../../lib/i18n";
 import { Icon } from "../../ui/icons";
+import { Amount } from "../../ui/amount";
 import { Button, Slider, Switch } from "../../ui/parts";
 import { useCase } from "./store";
 
@@ -55,7 +55,7 @@ export function WhatIf() {
       <div className={`whatif-answer ${owed ? "on" : ""}`} aria-live="polite" data-testid="whatif">
         <p>{owed ? t(tx("You would be owed", "आपका बनता")) : d.verdict === "need-info" ? t(tx("We would need more", "और जानकारी चाहिए")) : t(tx("Nothing would be owed", "कुछ नहीं बनता"))}</p>
         <p className="wide num big">
-          {total && owed ? <NumberFlow value={total.minor / 10 ** digitsOf(total.currency)} format={{ style: "currency", currency: total.currency, maximumFractionDigits: 0 }} locales={total.currency === "INR" ? "en-IN" : "en"} /> : <Icon name={owed ? "check" : "cross"} size={56} />}
+          {total && owed ? <Amount value={total} /> : <Icon name={owed ? "check" : "cross"} size={56} />}
         </p>
         {Object.keys(changes).length > 0 && <Button size="small" onPress={() => setChanges({})}>{t(tx("Put it back", "पहले जैसा करें"))}</Button>}
       </div>

@@ -10,7 +10,7 @@ export function usePages(docId: string | undefined, on: boolean): string[] {
   useEffect(() => {
     let made: string[] = [], live = true;
     setUrls([]);
-    if (docId && on) void loadOriginal(docId).then((o) => { if (live && o) { made = o.pages.map((p) => URL.createObjectURL(p)); setUrls(made); } });
+    if (docId && on) void loadOriginal(docId).then((o) => { if (live) { made = o.map((p) => URL.createObjectURL(p)); setUrls(made); } });
     return () => { live = false; for (const u of made) URL.revokeObjectURL(u); };
   }, [docId, on]);
   return urls;

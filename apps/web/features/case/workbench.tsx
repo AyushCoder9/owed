@@ -1,10 +1,10 @@
 "use client";
-import NumberFlow from "@number-flow/react";
-import { CASE_TYPES, digitsOf, formatMoney, whoseTurn } from "@owed/core";
+import { CASE_TYPES, formatMoney, whoseTurn } from "@owed/core";
 import { useEffect, useState } from "react";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { tx, useLang } from "../../lib/i18n";
 import { Icon, type IconName, TYPE_ICON } from "../../ui/icons";
+import { Amount } from "../../ui/amount";
 import { TurnSign } from "../../ui/parts";
 import { AnswerTab } from "./answer";
 import { DatesTab } from "./dates";
@@ -40,7 +40,7 @@ export function Workbench({ scanning = false }: { scanning?: boolean }) {
           <p className="row" style={{ "--gap": ".5rem" } as React.CSSProperties}>{c.type && <Icon name={TYPE_ICON[c.type]} />}<b>{String(c.facts.company?.value ?? (c.type ? t(CASE_TYPES[c.type]) : t(tx("New case", "नया मामला"))))}</b></p>
           <h2 className="wide bench-title" aria-live="polite" data-testid="verdict">
             {c.settled ? t(tx("Back with you:", "आपके पास वापस:")) : owed ? t(tx("You are owed", "आपका बनता है")) : d?.verdict === "not-owed" ? t(tx("Nothing is owed here", "यहाँ कुछ नहीं बनता")) : d?.verdict === "no-rule" ? t(tx("No checked rule yet", "अभी जाँचा हुआ नियम नहीं")) : c.docs.length || c.type ? t(tx("We need one more thing", "एक और बात चाहिए")) : t(tx("What do they owe you?", "उन पर आपका क्या बनता है?"))}
-            {total && (owed || c.settled) && <>{" "}<NumberFlow className="num" value={total.minor / 10 ** digitsOf(total.currency)} format={{ style: "currency", currency: total.currency, minimumFractionDigits: total.minor % 100 ? 2 : 0, maximumFractionDigits: 2 }} locales={total.currency === "INR" ? "en-IN" : "en"} /></>}
+            {total && (owed || c.settled) && <>{" "}<Amount value={total} /></>}
           </h2>
           {owed && !c.settled && (total && more && more.minor > total.minor ? <p>{lang === "hi" ? `नियम के अनुसार ${formatMoney(more)} तक` : `The rule allows up to ${formatMoney(more)}`}</p> : !total ? <p>{t(tx("They have to put it right, free of charge.", "उन्हें इसे मुफ़्त ठीक करना होगा।"))}</p> : null)}
         </div>

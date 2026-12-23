@@ -19,7 +19,7 @@ const PROOF: Partial<Record<FactKey, Text>> = {
 };
 const ANY: Text = { en: "Add a document, photo or message that shows it.", hi: "इसे दिखाने वाला दस्तावेज़, फ़ोटो या संदेश जोड़ें।" };
 /** Things nobody can prove from their side, so asking for proof would only discourage people. */
-const NO_PROOF = new Set<FactKey>(["place", "flight.extraordinary", "flight.euCarrier", "charge.shared", "product.misused", "shop.agreedToWait", "flight.refunded", "order.refunded", "shop.refunded", "promise.paid", "payment.returned", "promise.exists", "charge.reported", "product.fixed", "flight.travelled"]);
+const NO_PROOF = new Set<FactKey>(["place", "shop.problem", "flight.problem", "charge.kind", "flight.extraordinary", "flight.euCarrier", "charge.shared", "product.misused", "shop.agreedToWait", "flight.refunded", "order.refunded", "shop.refunded", "promise.paid", "payment.returned", "promise.exists", "charge.reported", "product.fixed", "flight.travelled"]);
 export const proofFor = (key: FactKey): Text => PROOF[key] ?? ANY;
 export const canBeProved = (key: FactKey) => !NO_PROOF.has(key);
 

@@ -41,7 +41,7 @@ export function useAdd(existing?: { id: string; type: CaseType | null; add: (a: 
     const id = `d_${crypto.randomUUID().slice(0, 13)}`;
     const doc: Doc = { id, name: name.slice(0, 200), kind: read.kind, text, addedAt: new Date().toISOString(), ...(hash ? { hash } : {}), ...(read.words ? { words: read.words.slice(0, 4000).map((w) => ({ ...w, x: +w.x.toFixed(4), y: +w.y.toFixed(4), w: +w.w.toFixed(4), h: +w.h.toFixed(4) })) } : {}) };
     const action: Action = { type: "add-doc", doc, caseType: local.type, facts };
-    if (read.pages.length) await saveOriginal(id, { file: read.pages[0]!, pages: read.pages });
+    if (read.pages.length) await saveOriginal(id, read.pages);
     if (existing) return (await existing.add([action])) ? id : null;
     const saved = await sendActions(null, [action]);
     router.push(`/app/case/${saved.case.id}?scan=1`);

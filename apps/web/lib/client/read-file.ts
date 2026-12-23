@@ -1,4 +1,5 @@
 import type { Doc, Word } from "@owed/core";
+import type { OcrLine, OcrReply } from "./ocr.worker";
 
 export type ReadResult = { kind: Doc["kind"]; text: string; words?: Word[]; pages: Blob[] };
 export type Progress = (step: "loading" | "reading" | "listening") => void;
@@ -7,20 +8,19 @@ export class CannotRead extends Error {
 }
 const MAX_FILE = 25_000_000, MAX_PAGES = 12;
 
-type Sdk = typeof import("@paddleocr/paddleocr-js");
-const SDK = "/vendor/ocr.mjs";
-const load = () => (import(/* turbopackIgnore: true */ /* webpackIgnore: true */ SDK) as Promise<Sdk>).then(({ PaddleOCR }) => PaddleOCR.create({
-    textDetectionModelName: "PP-OCRv6_tiny_det", textDetectionModelAsset: { url: `${location.origin}/ocr/PP-OCRv6_tiny_det.tar` },
-    textRecognitionModelName: "PP-OCRv6_tiny_rec", textRecognitionModelAsset: { url: `${location.origin}/ocr/PP-OCRv6_tiny_rec.tar` },
-    worker: true, ortOptions: { backend: "wasm", wasmPaths: `${location.origin}/vendor/`, numThreads: 1, simd: true },
-  }));
-let engine: ReturnType<typeof load> | undefined;
-function ocr() {
-  const current = engine ?? load();
-  engine = current;
-  // A failed download must not block the next try.
-  current.catch(() => { engine = undefined; });
-  return current;
+type Job = { ok: (lines: OcrLine[]) => void; bad: (e: Error) => void };
+let worker: Worker | undefined;
+let nextId = 0;
+const jobs = new Map<number, Job>();
+function recognise(image: ImageData): Promise<OcrLine[]> {
+  if (!worker) {
+    worker = new Worker("/vendor/ocr-worker.js", { type: "module" });
+    worker.onmessage = ({ data }: MessageEvent<OcrReply>) => { const job = jobs.get(data.id); jobs.delete(data.id); if ("lines" in data) job?.ok(data.lines); else job?.bad(new Error(data.error)); };
+    // A failed download must not block the next try, so the worker is thrown away.
+    worker.onerror = () => { worker?.terminate(); worker = undefined; for (const j of jobs.values()) j.bad(new Error("reader failed")); jobs.clear(); };
+  }
+  const id = nextId++, current = worker;
+  return new Promise((ok, bad) => { jobs.set(id, { ok, bad }); current.postMessage({ id, image }); });
 }
 
 type Box = { text: string; x: number; y: number; w: number; h: number };
@@ -61,14 +61,12 @@ function canvasOf(w: number, h: number) {
 
 async function readPictures(canvases: HTMLCanvasElement[], on: Progress): Promise<Box[][]> {
   on("loading");
-  const reader = await ocr();
-  on("reading");
   const out: Box[][] = [];
   for (const c of canvases) {
-    const [r] = await reader.predict(c);
-    out.push((r?.items ?? []).filter((i) => i.score > 0.5 && i.text.trim()).map((i) => {
-      const poly = i.poly as unknown as [number, number][];
-      const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    const lines = await recognise(c.getContext("2d")!.getImageData(0, 0, c.width, c.height));
+    on("reading");
+    out.push(lines.filter((i) => i.score > 0.5 && i.text.trim()).map((i) => {
+      const xs = i.poly.map((p) => p[0]), ys = i.poly.map((p) => p[1]);
       const x = Math.min(...xs) / c.width, y = Math.min(...ys) / c.height;
       return { text: i.text.trim(), x, y, w: Math.max(...xs) / c.width - x, h: Math.max(...ys) / c.height - y };
     }));
