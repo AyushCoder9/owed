@@ -1,6 +1,6 @@
 # Owed: implementation plan
 
-Last updated: 22 December 2026. Status: planning. "Owed" is a working name (see [section 20](#20-open-decisions)).
+Last updated: 23 December 2026. Status: built and live, except the items in [decision 3](decisions/003-changes-from-the-plan.md) and the features waiting for a key (see `.env.example`). "Owed" is a working name (see [section 20](#20-open-decisions)).
 
 Numbers marked **target** are goals we have not measured yet. Items marked **to confirm** come from secondary sources and must be checked against the official text before we code them.
 
