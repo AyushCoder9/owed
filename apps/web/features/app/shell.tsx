@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useState } from "react";
-import { api, errorText, type Me } from "../../lib/client/api";
+import { ApiError, api, errorText, type Me } from "../../lib/client/api";
 import { auth } from "../../lib/client/auth";
 import { tx, useLang } from "../../lib/i18n";
 import { Icon, type IconName } from "../../ui/icons";
@@ -35,7 +35,17 @@ export function Shell({ signedIn, children }: { signedIn: boolean; children: Rea
     try {
       if (!signedIn) {
         const r = await auth.signIn.anonymous();
-        if (r.error && r.error.status !== 400) throw r.error;
+        if (r.error && r.error.status !== 400)
+          throw new ApiError(
+            r.error.status,
+            r.error.status === 429
+              ? {
+                  code: "busy",
+                  message: "Lots of people on your network are opening Owed.",
+                  next: "Wait a few minutes, or sign in.",
+                }
+              : { code: "guest", message: "We couldn't open a guest session.", next: "Try again in a moment." },
+          );
       }
       setMe(await api<Me>("me"));
     } catch (e) {

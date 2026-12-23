@@ -23,16 +23,17 @@ export function makeAuth(db: Db, vault: Vault, secret: string, site: string, hos
       useSecureCookies: hosted,
       ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"] },
     },
+    // Counted per network address. A campus or a mobile carrier can share one, so these allow a crowd.
     rateLimit: {
       enabled: hosted,
       storage: "database",
       modelName: "rateLimit",
       window: 60,
-      max: 60,
+      max: 300,
       customRules: {
-        "/sign-in/email": { window: 60, max: 6 },
-        "/sign-up/email": { window: 600, max: 6 },
-        "/sign-in/anonymous": { window: 600, max: 12 },
+        "/sign-in/email": { window: 60, max: 10 },
+        "/sign-up/email": { window: 600, max: 40 },
+        "/sign-in/anonymous": { window: 600, max: 150 },
       },
     },
     plugins: [
