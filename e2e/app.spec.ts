@@ -3,7 +3,10 @@ import { answer, paste, tab, UPI } from "./helpers";
 
 const FILES = new URL("./files/", import.meta.url).pathname;
 const choose = async (page: import("@playwright/test").Page, file: string) => {
-  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Choose a file" }).click()]);
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Choose a file" }).click(),
+  ]);
   await chooser.setFiles(FILES + file);
   await page.waitForURL(/\/app\/case\//, { timeout: 45_000 });
 };
@@ -32,7 +35,11 @@ test("a guest goes from a pasted message to money back", async ({ page }) => {
 test("a photo is read on the device and never uploaded", async ({ page, baseURL }) => {
   let largest = 0;
   const outside: string[] = [];
-  page.on("request", (r) => { if (r.method() !== "GET") largest = Math.max(largest, r.postDataBuffer()?.length ?? 0); const u = new URL(r.url()); if (u.protocol.startsWith("http") && u.origin !== new URL(baseURL!).origin) outside.push(u.host); });
+  page.on("request", (r) => {
+    if (r.method() !== "GET") largest = Math.max(largest, r.postDataBuffer()?.length ?? 0);
+    const u = new URL(r.url());
+    if (u.protocol.startsWith("http") && u.origin !== new URL(baseURL!).origin) outside.push(u.host);
+  });
   await page.goto("/app/new");
   await choose(page, "bank-photo.jpg");
   await expect(page.locator(".fact-value", { hasText: "₹2,450" })).toBeVisible();
@@ -54,7 +61,10 @@ test("a PDF is read with its layout", async ({ page }) => {
 
 test("a file it can't open gets a useful message", async ({ page }) => {
   await page.goto("/app/new");
-  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Choose a file" }).click()]);
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Choose a file" }).click(),
+  ]);
   await chooser.setFiles({ name: "x.zip", mimeType: "application/zip", buffer: Buffer.from("PK") });
   await expect(page.getByRole("alert").filter({ hasText: "We can't open that kind of file" })).toBeVisible();
 });
@@ -99,8 +109,9 @@ test("somewhere without a checked law falls back to a written promise", async ({
     const q = page.getByTestId("question");
     await expect(q).toBeVisible();
     const before = await q.innerText();
-    if (await q.getByRole("radio", { name: "Somewhere else" }).isVisible()) await answer(page, "Somewhere else"); else await q.getByRole("button", { name: "I don't know" }).click();
-    await expect.poll(async () => (await q.isVisible()) ? await q.innerText() : "").not.toBe(before);
+    if (await q.getByRole("radio", { name: "Somewhere else" }).isVisible()) await answer(page, "Somewhere else");
+    else await q.getByRole("button", { name: "I don't know" }).click();
+    await expect.poll(async () => ((await q.isVisible()) ? await q.innerText() : "")).not.toBe(before);
   }
   await expect(page.getByText("We don't have a checked law for this")).toBeVisible();
   await page.getByRole("radio", { name: "Yes" }).click();
@@ -109,9 +120,13 @@ test("somewhere without a checked law falls back to a written promise", async ({
 
 test("subscriptions are found without sending the statement", async ({ page }) => {
   await page.goto("/app/subscriptions");
-  await page.getByLabel("Or paste the lines").fill("14 Sep 2026 Streamly 499.00\n14 Oct 2026 Streamly 499.00\n14 Nov 2026 Streamly 649.00");
+  await page
+    .getByLabel("Or paste the lines")
+    .fill("14 Sep 2026 Streamly 499.00\n14 Oct 2026 Streamly 499.00\n14 Nov 2026 Streamly 649.00");
   const sent: string[] = [];
-  page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
+  page.on("request", (r) => {
+    if (r.method() !== "GET") sent.push(r.url());
+  });
   await page.getByRole("button", { name: "Find subscriptions" }).click();
   await page.waitForTimeout(500);
   expect(sent).toEqual([]);

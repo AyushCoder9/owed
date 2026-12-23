@@ -37,9 +37,24 @@ export const oneOf = (key: FactKey, ...values: string[]): Cond => ({ op: "in", k
 export const atLeast = (key: FactKey, value: number): Cond => ({ op: "atLeast", key, value });
 export const moreThan = (key: FactKey, value: number): Cond => ({ op: "moreThan", key, value });
 export const lessThan = (key: FactKey, value: number): Cond => ({ op: "lessThan", key, value });
-export const airportIn = (key: FactKey, region: string, countries: readonly string[]): Cond => ({ op: "airportIn", key, region, countries });
-export const daysOver = (from: FactKey, to: FactKey | "today" | Until, days: number, calendar: Calendar = "calendar"): Cond => ({ op: "daysOver", from, to, days, calendar });
-export const daysWithin = (from: FactKey, to: FactKey | "today" | Until, days: number, calendar: Calendar = "calendar"): Cond => ({ op: "daysWithin", from, to, days, calendar });
+export const airportIn = (key: FactKey, region: string, countries: readonly string[]): Cond => ({
+  op: "airportIn",
+  key,
+  region,
+  countries,
+});
+export const daysOver = (
+  from: FactKey,
+  to: FactKey | "today" | Until,
+  days: number,
+  calendar: Calendar = "calendar",
+): Cond => ({ op: "daysOver", from, to, days, calendar });
+export const daysWithin = (
+  from: FactKey,
+  to: FactKey | "today" | Until,
+  days: number,
+  calendar: Calendar = "calendar",
+): Cond => ({ op: "daysWithin", from, to, days, calendar });
 
 export type Step = { text: Text; amount?: Money };
 export type Amount = {
@@ -94,7 +109,10 @@ class Missing extends Error {
 
 /** Typed access to facts. Asking for one we do not have stops the sum and reports which. */
 export class Facts {
-  constructor(private readonly map: FactMap, readonly today: Day) {}
+  constructor(
+    private readonly map: FactMap,
+    readonly today: Day,
+  ) {}
   get(key: FactKey): Value | undefined {
     return this.map[key]?.value ?? undefined;
   }
@@ -141,7 +159,9 @@ export function prove(cond: Cond, f: Facts): ProofNode {
         ? decisive
         : children.some((c) => c.result === "unknown")
           ? "unknown"
-          : decisive === "no" ? "yes" : "no";
+          : decisive === "no"
+            ? "yes"
+            : "no";
       // Once the answer is settled, the remaining facts no longer matter, so we do not ask for them.
       const missing = result === "unknown" ? [...new Set(children.flatMap((c) => c.missing))] : [];
       return { cond, result, missing, children };
@@ -255,7 +275,10 @@ export function decide(rules: readonly Rule[], type: CaseType, map: FactMap, tod
 
   const counted = results.filter((r) => r.result === "yes" && !r.coveredBy);
   const wanted = [
-    ...results.filter((r) => r.result === "unknown").sort((a, b) => a.proof.missing.length - b.proof.missing.length).flatMap((r) => r.proof.missing),
+    ...results
+      .filter((r) => r.result === "unknown")
+      .sort((a, b) => a.proof.missing.length - b.proof.missing.length)
+      .flatMap((r) => r.proof.missing),
     ...counted.flatMap((r) => (r.amountNeeds ? [r.amountNeeds] : [])),
   ];
   const saidUnknown = (k: FactKey) => map[k] !== undefined && map[k]?.value === null;
@@ -263,7 +286,9 @@ export function decide(rules: readonly Rule[], type: CaseType, map: FactMap, tod
     ? "owed"
     : results.some((r) => r.result === "unknown")
       ? "need-info"
-      : considered.length ? "not-owed" : "no-rule";
+      : considered.length
+        ? "not-owed"
+        : "no-rule";
 
   return {
     verdict,

@@ -8,7 +8,16 @@ import { Icon } from "../../ui/icons";
 const Belt = dynamic(() => import("../../scene/belt"), { ssr: false });
 
 const reduced = "(prefers-reduced-motion: reduce)";
-export const useReducedMotion = () => useSyncExternalStore((f) => { const m = matchMedia(reduced); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, () => matchMedia(reduced).matches, () => false);
+export const useReducedMotion = () =>
+  useSyncExternalStore(
+    (f) => {
+      const m = matchMedia(reduced);
+      m.addEventListener("change", f);
+      return () => m.removeEventListener("change", f);
+    },
+    () => matchMedia(reduced).matches,
+    () => false,
+  );
 
 function canDraw(): boolean {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
@@ -45,12 +54,44 @@ export function HeroBelt({ samples, onPick }: { samples: Sample[]; onPick: (id: 
 
   return (
     <div className="belt" ref={box} data-ready={ready}>
-      {load && <Belt samples={samples} labels={labels} hovered={hovered} onPick={onPick} visible={visible} still={still} onReady={() => setReady(true)} />}
+      {load && (
+        <Belt
+          samples={samples}
+          labels={labels}
+          hovered={hovered}
+          onPick={onPick}
+          visible={visible}
+          still={still}
+          onReady={() => setReady(true)}
+        />
+      )}
       <ul className="belt-items">
         {samples.map((s) => (
-          <li key={s.id} ref={(el) => { if (el) labels.current.set(s.id, el); }}>
-            <button type="button" className="belt-tag" onClick={() => onPick(s.id)} onPointerEnter={() => { hovered.current = s.id; }} onPointerLeave={() => { hovered.current = null; }} onFocus={() => { hovered.current = s.id; }} onBlur={() => { hovered.current = null; }}>
-              <span>{t(s.label)}</span><Icon name="arrow" size={18} />
+          <li
+            key={s.id}
+            ref={(el) => {
+              if (el) labels.current.set(s.id, el);
+            }}
+          >
+            <button
+              type="button"
+              className="belt-tag"
+              onClick={() => onPick(s.id)}
+              onPointerEnter={() => {
+                hovered.current = s.id;
+              }}
+              onPointerLeave={() => {
+                hovered.current = null;
+              }}
+              onFocus={() => {
+                hovered.current = s.id;
+              }}
+              onBlur={() => {
+                hovered.current = null;
+              }}
+            >
+              <span>{t(s.label)}</span>
+              <Icon name="arrow" size={18} />
             </button>
           </li>
         ))}

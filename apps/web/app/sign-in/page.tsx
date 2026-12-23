@@ -4,5 +4,12 @@ import { features } from "../../lib/server/features";
 
 export const metadata = { title: "Sign in" };
 export default function Page() {
-  return <><SiteHeader /><main><SignIn google={features().google} /></main></>;
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <SignIn google={features().google} />
+      </main>
+    </>
+  );
 }

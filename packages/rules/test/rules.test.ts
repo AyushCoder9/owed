@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { applicable, decide, Facts, factsFrom, type FactKey, FACTS } from "@owed/core";
+import { applicable, decide, FACTS, type FactKey, Facts, factsFrom } from "@owed/core";
 import { describe, expect, it } from "vitest";
 import { POLICIES, RULES, ruleById } from "../src";
 import { SUITES } from "./cases";
@@ -14,9 +14,14 @@ describe("every rule is backed by its official text", () => {
       expect(r.source.url).toMatch(/^https:\/\//);
     });
   }
-  for (const p of POLICIES) it(`${p.id}: the quote is in the stored copy`, () => expect(copyOf(p.copy)).toContain(flat(p.quote)));
+  for (const p of POLICIES)
+    it(`${p.id}: the quote is in the stored copy`, () => expect(copyOf(p.copy)).toContain(flat(p.quote)));
   it("only the user's own documents may lack a stored copy", () => {
-    expect(RULES.filter((r) => !r.source.copy).map((r) => r.id).every((id) => id.startsWith("any."))).toBe(true);
+    expect(
+      RULES.filter((r) => !r.source.copy)
+        .map((r) => r.id)
+        .every((id) => id.startsWith("any.")),
+    ).toBe(true);
   });
 });
 
@@ -52,9 +57,19 @@ for (const s of SUITES) {
 
 describe("versions", () => {
   it("never have two versions of one right in force on the same day", () => {
-    for (const day of ["2019-12-01", "2024-06-01", "2026-12-31", "2027-01-01", "2027-10-22", "2027-10-23", "2030-01-01"]) {
+    for (const day of [
+      "2019-12-01",
+      "2024-06-01",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-10-22",
+      "2027-10-23",
+      "2030-01-01",
+    ]) {
       for (const type of new Set(RULES.flatMap((r) => r.types))) {
-        const dated = Object.fromEntries((Object.keys(FACTS) as FactKey[]).filter((k) => FACTS[k].kind === "day").map((k) => [k, day]));
+        const dated = Object.fromEntries(
+          (Object.keys(FACTS) as FactKey[]).filter((k) => FACTS[k].kind === "day").map((k) => [k, day]),
+        );
         const families = applicable(RULES, type, new Facts(factsFrom(dated), day)).map((r) => r.family);
         expect(new Set(families).size).toBe(families.length);
       }

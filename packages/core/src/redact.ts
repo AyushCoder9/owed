@@ -27,12 +27,16 @@ const PATTERNS: [Redaction["kind"], RegExp, ((m: string) => boolean)?][] = [
  * Masks personal details before any text leaves the device. The mask has the same length as the
  * original, so every position we already recorded still points at the right word.
  */
-export function redact(text: string, keep: { start: number; end: number }[] = []): { text: string; found: Redaction[] } {
+export function redact(
+  text: string,
+  keep: { start: number; end: number }[] = [],
+): { text: string; found: Redaction[] } {
   const found: Redaction[] = [];
   let out = text;
   for (const [kind, re, valid] of PATTERNS) {
     for (const m of out.matchAll(re)) {
-      const start = m.index, end = start + m[0].length;
+      const start = m.index,
+        end = start + m[0].length;
       if ((valid && !valid(m[0])) || keep.some((k) => start < k.end && end > k.start)) continue;
       found.push({ kind, start, end });
       out = out.slice(0, start) + m[0].replace(/[^\s]/g, "•") + out.slice(end);

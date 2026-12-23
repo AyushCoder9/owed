@@ -4,21 +4,47 @@ import { RULES } from "@owed/rules";
 import { docFrom, SAMPLES } from "@owed/samples";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { asUser, connect, type Db, eraseUser, morningOf, NotFound, runDueJobs, schema, SecondClaim, Store, takeToken, Vault } from "../src";
+import {
+  asUser,
+  connect,
+  type Db,
+  eraseUser,
+  morningOf,
+  NotFound,
+  runDueJobs,
+  SecondClaim,
+  Store,
+  schema,
+  takeToken,
+  Vault,
+} from "../src";
 
 const vault = new Vault(randomBytes(32).toString("base64"));
 let db: Db, close: () => Promise<void>;
 const s = SAMPLES.find((x) => x.id === "refund")!;
 const ctx = (today = s.today) => ({ today, at: `${today}T09:00:00.000Z`, rules: RULES });
-const filled: Action[] = [docFrom(s.docs[0]!, "", "refund"), ...Object.entries(s.answers).map(([key, value]) => ({ type: "set-fact", key, value }) as Action)];
+const filled: Action[] = [
+  docFrom(s.docs[0]!, "", "refund"),
+  ...Object.entries(s.answers).map(([key, value]) => ({ type: "set-fact", key, value }) as Action),
+];
 const send: Action[] = [{ type: "approve" }, { type: "sent", channel: "email", text: "letter" }];
 const store = async (id: string) => {
-  await db.insert(schema.user).values({ id, name: id, email: `${id}@example.test` }).onConflictDoNothing();
+  await db
+    .insert(schema.user)
+    .values({ id, name: id, email: `${id}@example.test` })
+    .onConflictDoNothing();
   return new Store(db, vault, id);
 };
-const count = async (table: string, id: string) => ((await db.execute(sql`select count(*)::int as n from ${sql.identifier(table)} where user_id = ${id}`)) as unknown as { rows: { n: number }[] }).rows[0]!.n;
+const count = async (table: string, id: string) =>
+  (
+    (await db.execute(
+      sql`select count(*)::int as n from ${sql.identifier(table)} where user_id = ${id}`,
+    )) as unknown as { rows: { n: number }[] }
+  ).rows[0]!.n;
 
-beforeAll(async () => { ({ db, close } = await connect(undefined)); });
+beforeAll(async () => {
+  ({ db, close } = await connect(undefined));
+});
 afterAll(() => close());
 
 describe("saving", () => {
@@ -51,13 +77,16 @@ describe("saving", () => {
   it("never stores a readable word of a case", async () => {
     const raw = (await db.execute(sql`select body from cases`)) as unknown as { rows: { body: string }[] };
     expect(raw.rows.length).toBeGreaterThan(0);
-    for (const r of raw.rows) for (const secret of ["Lumen", "lamp", "price"]) expect(r.body + Buffer.from(r.body, "base64").toString("latin1")).not.toContain(secret);
+    for (const r of raw.rows)
+      for (const secret of ["Lumen", "lamp", "price"])
+        expect(r.body + Buffer.from(r.body, "base64").toString("latin1")).not.toContain(secret);
   });
 });
 
 describe("one user can never reach another", () => {
   it("through the store", async () => {
-    const ann = await store("ann"), eve = await store("eve");
+    const ann = await store("ann"),
+      eve = await store("eve");
     const id = (await ann.list())[0]!.case.id;
     expect(await eve.list()).toEqual([]);
     await expect(eve.get(id)).rejects.toThrow(NotFound);
@@ -65,14 +94,26 @@ describe("one user can never reach another", () => {
     await expect(eve.remove(id)).rejects.toThrow(NotFound);
   });
   it.each(schema.PRIVATE_TABLES)("even with raw SQL on %s", async (table) => {
-    const n = await asUser(db, "eve", async (tx) => ((await tx.execute(sql`select * from ${sql.identifier(table)} where user_id <> 'eve'`)) as unknown as { rows: unknown[] }).rows.length);
+    const n = await asUser(
+      db,
+      "eve",
+      async (tx) =>
+        (
+          (await tx.execute(sql`select * from ${sql.identifier(table)} where user_id <> 'eve'`)) as unknown as {
+            rows: unknown[];
+          }
+        ).rows.length,
+    );
     expect(n).toBe(0);
   });
   it("by writing in their name", async () => {
-    await expect(asUser(db, "eve", (tx) => tx.insert(schema.audit).values({ id: "x", userId: "ann", action: "forged" }))).rejects.toThrow();
+    await expect(
+      asUser(db, "eve", (tx) => tx.insert(schema.audit).values({ id: "x", userId: "ann", action: "forged" })),
+    ).rejects.toThrow();
   });
   it("by reading accounts or shared tables", async () => {
-    for (const t of ["user", "session", "account", "outcomes", "limits"]) await expect(asUser(db, "eve", (tx) => tx.execute(sql`select * from ${sql.identifier(t)}`))).rejects.toThrow();
+    for (const t of ["user", "session", "account", "outcomes", "limits"])
+      await expect(asUser(db, "eve", (tx) => tx.execute(sql`select * from ${sql.identifier(t)}`))).rejects.toThrow();
   });
   it("by moving encrypted text between accounts", () => {
     const mine = vault.open("ann", vault.newDataKey("ann")).seal("secret");
@@ -94,19 +135,33 @@ describe("follow-up", () => {
     await a.act(null, "1", [...filled, ...send], ctx());
     const mine = async (now: string, fail = false) => {
       let ran = 0;
-      await runDueJobs(db, async (j) => { if (j.userId !== "gus") return; ran++; if (fail) throw new Error("push is down"); }, new Date(now));
+      await runDueJobs(
+        db,
+        async (j) => {
+          if (j.userId !== "gus") return;
+          ran++;
+          if (fail) throw new Error("push is down");
+        },
+        new Date(now),
+      );
       return ran;
     };
     expect(await mine("2026-12-18T12:00:00Z")).toBe(0);
     let t = Date.parse("2026-12-19T12:00:00Z");
-    for (let i = 0; i < 5; i++) { expect(await mine(new Date(t).toISOString(), true)).toBe(1); t += 86_400_000; }
+    for (let i = 0; i < 5; i++) {
+      expect(await mine(new Date(t).toISOString(), true)).toBe(1);
+      t += 86_400_000;
+    }
     expect(await mine(new Date(t).toISOString())).toBe(0);
     const [job] = (await db.select().from(schema.jobs)).filter((j) => j.userId === "gus");
     expect(job).toMatchObject({ status: "parked", attempts: 5, lastError: "Error: push is down" });
   });
   it.each([
-    ["Asia/Kolkata", "2026-12-19", "2026-12-19T03:30:00.000Z"], ["Europe/Paris", "2026-07-01", "2026-07-01T07:00:00.000Z"], ["Europe/Paris", "2026-12-19", "2026-12-19T08:00:00.000Z"],
-    ["America/New_York", "2027-03-14", "2027-03-14T13:00:00.000Z"], ["America/New_York", "2027-03-13", "2027-03-13T14:00:00.000Z"],
+    ["Asia/Kolkata", "2026-12-19", "2026-12-19T03:30:00.000Z"],
+    ["Europe/Paris", "2026-07-01", "2026-07-01T07:00:00.000Z"],
+    ["Europe/Paris", "2026-12-19", "2026-12-19T08:00:00.000Z"],
+    ["America/New_York", "2027-03-14", "2027-03-14T13:00:00.000Z"],
+    ["America/New_York", "2027-03-13", "2027-03-13T14:00:00.000Z"],
   ])("nine in the morning in %s on %s", (zone, day, iso) => expect(morningOf(day, zone).toISOString()).toBe(iso));
 });
 
@@ -132,7 +187,8 @@ describe("your data", () => {
     expect(await count("cases", "bob")).toBe(1);
   });
   it("moves a guest's cases to their new account", async () => {
-    const guest = await store("guest"), home = await store("home");
+    const guest = await store("guest"),
+      home = await store("home");
     await guest.act(null, "1", [...filled, ...send], ctx());
     await guest.moveTo(home);
     await eraseUser(db, "guest");
@@ -144,7 +200,11 @@ describe("your data", () => {
 });
 
 it("limits requests, then lets them through again", async () => {
-  expect([await takeToken(db, "k", 2, 60), await takeToken(db, "k", 2, 60), await takeToken(db, "k", 2, 60)]).toEqual([true, true, false]);
+  expect([await takeToken(db, "k", 2, 60), await takeToken(db, "k", 2, 60), await takeToken(db, "k", 2, 60)]).toEqual([
+    true,
+    true,
+    false,
+  ]);
   await db.execute(sql`update limits set resets_at = now() - interval '1 second'`);
   expect(await takeToken(db, "k", 2, 60)).toBe(true);
 });

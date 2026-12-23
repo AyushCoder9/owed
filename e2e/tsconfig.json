@@ -1,1 +1,5 @@
-{ "extends": "../tsconfig.base.json", "compilerOptions": { "lib": ["ESNext", "DOM"], "types": ["node"] }, "include": ["."] }
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ESNext", "DOM"], "types": ["node"] },
+  "include": ["."]
+}

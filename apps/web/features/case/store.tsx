@@ -23,7 +23,9 @@ export type CaseStore = {
   jump?: (days: number) => void;
 };
 const Ctx = createContext<CaseStore | null>(null);
-export const CaseProvider = ({ store, children }: { store: CaseStore; children: ReactNode }) => <Ctx value={store}>{children}</Ctx>;
+export const CaseProvider = ({ store, children }: { store: CaseStore; children: ReactNode }) => (
+  <Ctx value={store}>{children}</Ctx>
+);
 export function useCase(): CaseStore {
   const store = use(Ctx);
   if (!store) throw new Error("CaseProvider is missing");

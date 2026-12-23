@@ -14,4 +14,13 @@ copyFileSync(join(ort, "ort-wasm-simd-threaded.wasm"), join(out, "ort-wasm-simd-
 copyFileSync(require.resolve("pdfjs-dist/build/pdf.worker.min.mjs"), join(out, "pdf.worker.min.mjs"));
 
 // App bundlers can't follow the OCR package's own worker, so we build ours here.
-await build({ entryPoints: [new URL("../lib/client/ocr.worker.ts", import.meta.url).pathname], bundle: true, format: "esm", minify: true, outfile: join(out, "ocr-worker.js"), platform: "browser", external: ["fs", "path", "crypto"], logLevel: "error" });
+await build({
+  entryPoints: [new URL("../lib/client/ocr.worker.ts", import.meta.url).pathname],
+  bundle: true,
+  format: "esm",
+  minify: true,
+  outfile: join(out, "ocr-worker.js"),
+  platform: "browser",
+  external: ["fs", "path", "crypto"],
+  logLevel: "error",
+});

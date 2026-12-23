@@ -1,8 +1,8 @@
 import { digitsOf } from "@owed/core";
 import { z } from "zod";
-import { forUser, readJson, Refusal } from "../../../../../lib/server/http";
-import { createInvoice, invoiceStatus } from "../../../../../lib/server/paypal";
 import { context } from "../../../../../lib/server/actions";
+import { forUser, Refusal, readJson } from "../../../../../lib/server/http";
+import { createInvoice, invoiceStatus } from "../../../../../lib/server/paypal";
 
 type P = { id: string };
 const Body = z.object({ email: z.email().max(200) });
@@ -13,7 +13,13 @@ export const POST = forUser<P>(async ({ req, store, params }) => {
   if (!amount) throw new Refusal(409, "not-now", "This case has no amount to invoice.", "Finish the questions first.");
   const old = (await store.invoices()).find((i) => i.caseId === c.id);
   if (old) return { id: old.id, status: old.status, link: old.link };
-  const made = await createInvoice({ key: c.id, email, currency: amount.currency, value: (amount.minor / 10 ** digitsOf(amount.currency)).toFixed(digitsOf(amount.currency)), note: String(c.facts["promise.quote"]?.value ?? "Work delivered") });
+  const made = await createInvoice({
+    key: c.id,
+    email,
+    currency: amount.currency,
+    value: (amount.minor / 10 ** digitsOf(amount.currency)).toFixed(digitsOf(amount.currency)),
+    note: String(c.facts["promise.quote"]?.value ?? "Work delivered"),
+  });
   await store.saveInvoice({ ...made, caseId: c.id });
   return made;
 }, 10);
@@ -24,8 +30,15 @@ export const GET = forUser<P>(async ({ store, params }) => {
   const status = await invoiceStatus(row.id);
   if (status !== row.status) await store.saveInvoice({ ...row, status });
   if (status === "PAID") {
-    const { case: c } = await store.get(params.id), amount = c.decision?.total[0];
-    if (c.state !== "settled" && amount) await store.act(c.id, `paypal-${row.id}`, [{ type: "settle", amount }], context((await store.settings()).timeZone));
+    const { case: c } = await store.get(params.id),
+      amount = c.decision?.total[0];
+    if (c.state !== "settled" && amount)
+      await store.act(
+        c.id,
+        `paypal-${row.id}`,
+        [{ type: "settle", amount }],
+        context((await store.settings()).timeZone),
+      );
   }
   return { id: row.id, status, link: row.link };
 }, 20);

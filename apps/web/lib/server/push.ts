@@ -14,12 +14,17 @@ export async function notify(userId: string, note: Note): Promise<number> {
   let sent = 0;
   for (const t of targets) {
     try {
-      await sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, JSON.stringify(note), { vapidDetails: { subject: SITE, publicKey: pub, privateKey: priv }, TTL: 86_400, timeout: 10_000 });
+      await sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, JSON.stringify(note), {
+        vapidDetails: { subject: SITE, publicKey: pub, privateKey: priv },
+        TTL: 86_400,
+        timeout: 10_000,
+      });
       sent++;
     } catch (e) {
       const status = (e as { statusCode?: number }).statusCode;
       // Gone for good: the browser dropped the subscription.
-      if (status === 404 || status === 410) await db.delete(schema.pushTargets).where(eq(schema.pushTargets.endpoint, t.endpoint));
+      if (status === 404 || status === 410)
+        await db.delete(schema.pushTargets).where(eq(schema.pushTargets.endpoint, t.endpoint));
       else throw e;
     }
   }

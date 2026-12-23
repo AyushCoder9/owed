@@ -2,8 +2,20 @@
   "name": "@owed/samples",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc -p .", "test": "vitest run" },
-  "dependencies": { "@owed/ai": "workspace:*", "@owed/core": "workspace:*", "@owed/rules": "workspace:*" },
-  "devDependencies": { "typescript": "^5.9.3", "vitest": "^5.1.2" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@owed/ai": "workspace:*",
+    "@owed/core": "workspace:*",
+    "@owed/rules": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
 }

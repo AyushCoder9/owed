@@ -85,7 +85,14 @@ test("Hindi works from end to end", async ({ page }) => {
 
 test("nothing spills sideways at 320 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const path of ["/", "/rules", "/quality", "/sign-in", "/app/new", "/privacy"]) { await page.goto(path); await page.waitForTimeout(300); await fits(page); }
+  for (const path of ["/", "/rules", "/quality", "/sign-in", "/app/new", "/privacy"]) {
+    await page.goto(path);
+    await page.waitForTimeout(300);
+    await fits(page);
+  }
   await page.goto("/");
-  for (const t of ["Proof", "Practise", "Letter", "Dates", "Reply"]) { await tab(page, t); await fits(page); }
+  for (const t of ["Proof", "Practise", "Letter", "Dates", "Reply"]) {
+    await tab(page, t);
+    await fits(page);
+  }
 });

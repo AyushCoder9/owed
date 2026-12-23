@@ -4,7 +4,10 @@ import { z } from "zod";
 import { forUser, readJson } from "../../../lib/server/http";
 import { ask } from "../../../lib/server/model";
 
-const Body = z.object({ text: z.string().min(1).max(12_000), type: z.enum(Object.keys(CASE_TYPES) as [CaseType, ...CaseType[]]) });
+const Body = z.object({
+  text: z.string().min(1).max(12_000),
+  type: z.enum(Object.keys(CASE_TYPES) as [CaseType, ...CaseType[]]),
+});
 export const POST = forUser(async ({ req, store }) => {
   const { text, type } = await readJson(req, Body);
   // The browser masks personal details first. Doing it again costs nothing and covers a modified client.

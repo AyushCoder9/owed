@@ -1,16 +1,32 @@
-import { eur, type FactKey, inr, money, type Money, type Value } from "@owed/core";
+import { eur, type FactKey, inr, type Money, money, type Value } from "@owed/core";
 import { ATH, BOM, CDG, DEL, DXB, FRA, IST, JFK, LAX } from "./airports";
 
 type Facts = Partial<Record<FactKey, Value | null>>;
 /** [what is being tested, changed facts, expected answer, expected certain amount, today] */
 type Row = [name: string, change: Facts, expect: "yes" | "no" | "unknown" | "off", amount?: Money, today?: string];
-export type Suite = { rule: string; type: Parameters<typeof import("@owed/core").decide>[1]; today: string; base: Facts; rows: Row[] };
+export type Suite = {
+  rule: string;
+  type: Parameters<typeof import("@owed/core").decide>[1];
+  today: string;
+  base: Facts;
+  rows: Row[];
+};
 const usd = (n: number) => money(n * 100, "USD");
 const without = (...keys: FactKey[]): Facts => Object.fromEntries(keys.map((k) => [k, null]));
 
 const failed = (rule: string, kind: string, free: number): Suite => ({
-  rule, type: "payment", today: "2026-12-20",
-  base: { place: "IN", "payment.kind": kind, "payment.arrived": false, "payment.debitedOn": "2026-12-01", "payment.returned": true, "payment.returnedOn": "2026-12-09", "payment.amount": inr(2000) },
+  rule,
+  type: "payment",
+  today: "2026-12-20",
+  base: {
+    place: "IN",
+    "payment.kind": kind,
+    "payment.arrived": false,
+    "payment.debitedOn": "2026-12-01",
+    "payment.returned": true,
+    "payment.returnedOn": "2026-12-09",
+    "payment.amount": inr(2000),
+  },
   rows: [
     ["returned after 8 days", {}, "yes", inr((8 - free) * 100)],
     ["last free day", { "payment.returnedOn": `2026-12-0${1 + free}` }, "no"],
@@ -23,8 +39,22 @@ const failed = (rule: string, kind: string, free: number): Suite => ({
   ],
 });
 
-const euLate: Facts = { "flight.problem": "late", "flight.day": "2026-11-03", "flight.from": FRA, "flight.to": CDG, "flight.delay": 190, "flight.extraordinary": false };
-const euCancel: Facts = { ...euLate, "flight.problem": "cancelled", "flight.toldOn": "2026-11-01", "flight.offered": true, "flight.delay": 150, "flight.earlier": 0 };
+const euLate: Facts = {
+  "flight.problem": "late",
+  "flight.day": "2026-11-03",
+  "flight.from": FRA,
+  "flight.to": CDG,
+  "flight.delay": 190,
+  "flight.extraordinary": false,
+};
+const euCancel: Facts = {
+  ...euLate,
+  "flight.problem": "cancelled",
+  "flight.toldOn": "2026-11-01",
+  "flight.offered": true,
+  "flight.delay": 150,
+  "flight.earlier": 0,
+};
 const euRows = (day: string, exactlyThree: "yes" | "no"): Row[] => [
   ["short trip", {}, "yes", eur(250)],
   ["just over three hours", { "flight.delay": 181 }, "yes", eur(250)],
@@ -35,7 +65,12 @@ const euRows = (day: string, exactlyThree: "yes" | "no"): Row[] => [
   ["long haul, under four hours late", { "flight.to": JFK, "flight.delay": 239 }, "yes", eur(300)],
   ["storm", { "flight.extraordinary": true }, "no"],
   ["reason not known", without("flight.extraordinary"), "unknown"],
-  ["into the EU on an EU airline", { "flight.from": DEL, "flight.euCarrier": true, "flight.delay": 300 }, "yes", eur(600)],
+  [
+    "into the EU on an EU airline",
+    { "flight.from": DEL, "flight.euCarrier": true, "flight.delay": 300 },
+    "yes",
+    eur(600),
+  ],
   ["into the EU on another airline", { "flight.from": DEL, "flight.euCarrier": false }, "off"],
   ["into the EU, airline not known", { "flight.from": DEL }, "unknown"],
   ["no link to the EU", { "flight.from": DEL, "flight.to": DXB }, "off"],
@@ -50,8 +85,19 @@ export const SUITES: Suite[] = [
   failed("in.rbi.failed.wallet", "wallet", 1),
   {
     // 1 December 2026 is a Tuesday. The 12th is a second Saturday, when banks close.
-    rule: "in.rbi.fraud.2017", type: "charge", today: "2026-12-20",
-    base: { place: "IN", "charge.kind": "fraud", "charge.shared": false, "charge.day": "2026-12-01", "charge.alertOn": "2026-12-01", "charge.reportedOn": "2026-12-04", "charge.amount": inr(40000), "charge.account": "savings" },
+    rule: "in.rbi.fraud.2017",
+    type: "charge",
+    today: "2026-12-20",
+    base: {
+      place: "IN",
+      "charge.kind": "fraud",
+      "charge.shared": false,
+      "charge.day": "2026-12-01",
+      "charge.alertOn": "2026-12-01",
+      "charge.reportedOn": "2026-12-04",
+      "charge.amount": inr(40000),
+      "charge.account": "savings",
+    },
     rows: [
       ["third working day", {}, "yes", inr(40000)],
       ["fourth working day", { "charge.reportedOn": "2026-12-05" }, "yes", inr(30000)],
@@ -66,8 +112,17 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.rbi.fraud.2027", type: "charge", today: "2027-02-01",
-    base: { place: "IN", "charge.kind": "fraud", "charge.shared": false, "charge.day": "2027-01-10", "charge.reportedOn": "2027-01-15", "charge.amount": inr(40000) },
+    rule: "in.rbi.fraud.2027",
+    type: "charge",
+    today: "2027-02-01",
+    base: {
+      place: "IN",
+      "charge.kind": "fraud",
+      "charge.shared": false,
+      "charge.day": "2027-01-10",
+      "charge.reportedOn": "2027-01-15",
+      "charge.amount": inr(40000),
+    },
     rows: [
       ["fifth day", {}, "yes", inr(40000)],
       ["same day", { "charge.reportedOn": "2027-01-10" }, "yes", inr(40000)],
@@ -79,8 +134,20 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.dgca.cancelled", type: "flight", today: "2026-12-20",
-    base: { "flight.problem": "cancelled", "flight.day": "2026-12-01", "flight.from": DEL, "flight.to": BOM, "flight.toldLate": true, "flight.offered": false, "flight.extraordinary": false, "flight.blockTime": 130, "flight.baseFare": inr(12000) },
+    rule: "in.dgca.cancelled",
+    type: "flight",
+    today: "2026-12-20",
+    base: {
+      "flight.problem": "cancelled",
+      "flight.day": "2026-12-01",
+      "flight.from": DEL,
+      "flight.to": BOM,
+      "flight.toldLate": true,
+      "flight.offered": false,
+      "flight.extraordinary": false,
+      "flight.blockTime": 130,
+      "flight.baseFare": inr(12000),
+    },
     rows: [
       ["over two hours", {}, "yes", inr(10000)],
       ["exactly two hours", { "flight.blockTime": 120 }, "yes", inr(7500)],
@@ -95,8 +162,17 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.dgca.denied", type: "flight", today: "2026-12-20",
-    base: { "flight.problem": "denied", "flight.day": "2026-12-01", "flight.from": DEL, "flight.to": BOM, "flight.altGap": "day", "flight.baseFare": inr(4000) },
+    rule: "in.dgca.denied",
+    type: "flight",
+    today: "2026-12-20",
+    base: {
+      "flight.problem": "denied",
+      "flight.day": "2026-12-01",
+      "flight.from": DEL,
+      "flight.to": BOM,
+      "flight.altGap": "day",
+      "flight.baseFare": inr(4000),
+    },
     rows: [
       ["next flight within a day", {}, "yes", inr(8000)],
       ["cap at 200%", { "flight.baseFare": inr(6000) }, "yes", inr(10000)],
@@ -108,8 +184,20 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.dgca.refund.direct", type: "flight", today: "2026-12-20",
-    base: { "flight.problem": "cancelled", "flight.cancelledOn": "2026-12-01", "flight.day": "2026-12-01", "flight.from": DEL, "flight.to": BOM, "flight.paidBy": "card", "flight.travelled": false, "flight.refunded": false, "flight.price": inr(8400) },
+    rule: "in.dgca.refund.direct",
+    type: "flight",
+    today: "2026-12-20",
+    base: {
+      "flight.problem": "cancelled",
+      "flight.cancelledOn": "2026-12-01",
+      "flight.day": "2026-12-01",
+      "flight.from": DEL,
+      "flight.to": BOM,
+      "flight.paidBy": "card",
+      "flight.travelled": false,
+      "flight.refunded": false,
+      "flight.price": inr(8400),
+    },
     rows: [
       ["paid by card", {}, "yes", inr(8400)],
       ["another payment method", { "flight.paidBy": "other" }, "yes", inr(8400)],
@@ -122,8 +210,20 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.dgca.refund.agent", type: "flight", today: "2026-12-20",
-    base: { "flight.problem": "cancelled", "flight.cancelledOn": "2026-12-01", "flight.day": "2026-12-01", "flight.from": DEL, "flight.to": BOM, "flight.paidBy": "agent", "flight.travelled": false, "flight.refunded": false, "flight.price": inr(8400) },
+    rule: "in.dgca.refund.agent",
+    type: "flight",
+    today: "2026-12-20",
+    base: {
+      "flight.problem": "cancelled",
+      "flight.cancelledOn": "2026-12-01",
+      "flight.day": "2026-12-01",
+      "flight.from": DEL,
+      "flight.to": BOM,
+      "flight.paidBy": "agent",
+      "flight.travelled": false,
+      "flight.refunded": false,
+      "flight.price": inr(8400),
+    },
     rows: [
       ["through a travel site", {}, "yes", inr(8400)],
       ["booked direct", { "flight.paidBy": "card" }, "no"],
@@ -134,8 +234,16 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.ecom.order", type: "order", today: "2026-12-20",
-    base: { place: "IN", "order.problem": "missing", "order.refunded": false, "order.day": "2026-12-18", "order.value": inr(340) },
+    rule: "in.ecom.order",
+    type: "order",
+    today: "2026-12-20",
+    base: {
+      place: "IN",
+      "order.problem": "missing",
+      "order.refunded": false,
+      "order.day": "2026-12-18",
+      "order.value": inr(340),
+    },
     rows: [
       ["missing", {}, "yes", inr(340)],
       ["wrong", { "order.problem": "wrong" }, "yes", inr(340)],
@@ -147,8 +255,18 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.ecom.late", type: "refund", today: "2026-12-20",
-    base: { place: "IN", "shop.problem": "undelivered", "shop.online": true, "shop.boughtOn": "2026-12-01", "shop.dueBy": "2026-12-19", "shop.refunded": false, "shop.price": inr(1299) },
+    rule: "in.ecom.late",
+    type: "refund",
+    today: "2026-12-20",
+    base: {
+      place: "IN",
+      "shop.problem": "undelivered",
+      "shop.online": true,
+      "shop.boughtOn": "2026-12-01",
+      "shop.dueBy": "2026-12-19",
+      "shop.refunded": false,
+      "shop.price": inr(1299),
+    },
     rows: [
       ["a day late", {}, "yes", inr(1299)],
       ["due today", { "shop.dueBy": "2026-12-20" }, "no"],
@@ -159,8 +277,17 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.ecom.agreed", type: "refund", today: "2026-12-20",
-    base: { place: "IN", "shop.problem": "agreed", "shop.online": true, "shop.boughtOn": "2026-11-20", "shop.refunded": false, "shop.price": inr(1299) },
+    rule: "in.ecom.agreed",
+    type: "refund",
+    today: "2026-12-20",
+    base: {
+      place: "IN",
+      "shop.problem": "agreed",
+      "shop.online": true,
+      "shop.boughtOn": "2026-11-20",
+      "shop.refunded": false,
+      "shop.price": inr(1299),
+    },
     rows: [
       ["agreed, not paid", {}, "yes", inr(1299)],
       ["paid", { "shop.refunded": true }, "no"],
@@ -171,8 +298,20 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "in.ecom.faulty", type: "product", today: "2026-12-20",
-    base: { place: "IN", "shop.online": true, "product.faulty": true, "product.misused": false, "product.fixed": false, "shop.boughtOn": "2026-11-15", "shop.receivedOn": "2026-11-18", "product.faultOn": "2026-12-18", "shop.price": inr(5499) },
+    rule: "in.ecom.faulty",
+    type: "product",
+    today: "2026-12-20",
+    base: {
+      place: "IN",
+      "shop.online": true,
+      "product.faulty": true,
+      "product.misused": false,
+      "product.fixed": false,
+      "shop.boughtOn": "2026-11-15",
+      "shop.receivedOn": "2026-11-18",
+      "product.faultOn": "2026-12-18",
+      "shop.price": inr(5499),
+    },
     rows: [
       ["thirtieth day", {}, "yes", inr(5499)],
       ["thirty-first day", { "product.faultOn": "2026-12-19" }, "no"],
@@ -183,9 +322,18 @@ export const SUITES: Suite[] = [
     ],
   },
   { rule: "eu.261.delay.2004", type: "flight", today: "2026-12-20", base: euLate, rows: euRows("2027-10-23", "yes") },
-  { rule: "eu.261.delay.2027", type: "flight", today: "2027-12-20", base: { ...euLate, "flight.day": "2027-10-23" }, rows: euRows("2027-10-22", "no") },
   {
-    rule: "eu.261.cancelled.2004", type: "flight", today: "2026-12-20", base: euCancel,
+    rule: "eu.261.delay.2027",
+    type: "flight",
+    today: "2027-12-20",
+    base: { ...euLate, "flight.day": "2027-10-23" },
+    rows: euRows("2027-10-22", "no"),
+  },
+  {
+    rule: "eu.261.cancelled.2004",
+    type: "flight",
+    today: "2026-12-20",
+    base: euCancel,
     rows: [
       ["told two days before, late reroute", {}, "yes", eur(250)],
       ["reroute one hour 59 late", { "flight.delay": 119 }, "no"],
@@ -195,17 +343,30 @@ export const SUITES: Suite[] = [
       ["told 14 days before", { "flight.toldOn": "2026-10-20" }, "no"],
       ["told 13 days before, no reroute", { "flight.toldOn": "2026-10-21", "flight.offered": false }, "yes", eur(250)],
       ["told 7 days before, reroute under 4 hours late", { "flight.toldOn": "2026-10-27", "flight.delay": 239 }, "no"],
-      ["told 7 days before, reroute 4 hours late", { "flight.toldOn": "2026-10-27", "flight.delay": 240 }, "yes", eur(250)],
+      [
+        "told 7 days before, reroute 4 hours late",
+        { "flight.toldOn": "2026-10-27", "flight.delay": 240 },
+        "yes",
+        eur(250),
+      ],
       ["storm", { "flight.extraordinary": true }, "no"],
       ["notice date not known", without("flight.toldOn"), "unknown"],
     ],
   },
   {
-    rule: "eu.261.cancelled.2027", type: "flight", today: "2027-12-20", base: { ...euCancel, "flight.day": "2027-11-03", "flight.toldOn": "2027-11-01" },
+    rule: "eu.261.cancelled.2027",
+    type: "flight",
+    today: "2027-12-20",
+    base: { ...euCancel, "flight.day": "2027-11-03", "flight.toldOn": "2027-11-01" },
     rows: [
       ["reroute two and a half hours late", {}, "yes", eur(250)],
       ["reroute under two hours late", { "flight.delay": 119 }, "no"],
-      ["told 13 days before, reroute two hours late", { "flight.toldOn": "2027-10-21", "flight.delay": 120 }, "yes", eur(250)],
+      [
+        "told 13 days before, reroute two hours late",
+        { "flight.toldOn": "2027-10-21", "flight.delay": 120 },
+        "yes",
+        eur(250),
+      ],
       ["told 14 days before", { "flight.toldOn": "2027-10-20" }, "no"],
       ["long haul reroute under four hours", { "flight.to": JFK }, "yes", eur(300)],
       ["reason not known", without("flight.extraordinary"), "unknown"],
@@ -213,7 +374,9 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "eu.261.denied", type: "flight", today: "2026-12-20",
+    rule: "eu.261.denied",
+    type: "flight",
+    today: "2026-12-20",
     base: { "flight.problem": "denied", "flight.day": "2026-11-03", "flight.from": FRA, "flight.to": CDG },
     rows: [
       ["short trip", {}, "yes", eur(250)],
@@ -226,8 +389,18 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "eu.261.refund", type: "flight", today: "2026-12-20",
-    base: { "flight.problem": "cancelled", "flight.day": "2026-11-03", "flight.from": FRA, "flight.to": CDG, "flight.travelled": false, "flight.refunded": false, "flight.price": eur(180) },
+    rule: "eu.261.refund",
+    type: "flight",
+    today: "2026-12-20",
+    base: {
+      "flight.problem": "cancelled",
+      "flight.day": "2026-11-03",
+      "flight.from": FRA,
+      "flight.to": CDG,
+      "flight.travelled": false,
+      "flight.refunded": false,
+      "flight.price": eur(180),
+    },
     rows: [
       ["did not travel", {}, "yes", eur(180)],
       ["travelled anyway", { "flight.travelled": true }, "no"],
@@ -238,8 +411,19 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "eu.goods.returned", type: "refund", today: "2026-12-20",
-    base: { place: "EU", "shop.problem": "returned", "shop.online": true, "shop.receivedOn": "2026-11-01", "shop.cancelledOn": "2026-11-15", "shop.sentBack": true, "shop.refunded": false, "shop.price": eur(89) },
+    rule: "eu.goods.returned",
+    type: "refund",
+    today: "2026-12-20",
+    base: {
+      place: "EU",
+      "shop.problem": "returned",
+      "shop.online": true,
+      "shop.receivedOn": "2026-11-01",
+      "shop.cancelledOn": "2026-11-15",
+      "shop.sentBack": true,
+      "shop.refunded": false,
+      "shop.price": eur(89),
+    },
     rows: [
       ["day fourteen", {}, "yes", eur(89)],
       ["day fifteen", { "shop.cancelledOn": "2026-11-16" }, "no"],
@@ -251,8 +435,18 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "eu.goods.undelivered", type: "refund", today: "2026-12-20",
-    base: { place: "EU", "shop.problem": "undelivered", "shop.boughtOn": "2026-11-01", "shop.dueBy": "2026-12-19", "shop.extraTime": true, "shop.refunded": false, "shop.price": eur(89) },
+    rule: "eu.goods.undelivered",
+    type: "refund",
+    today: "2026-12-20",
+    base: {
+      place: "EU",
+      "shop.problem": "undelivered",
+      "shop.boughtOn": "2026-11-01",
+      "shop.dueBy": "2026-12-19",
+      "shop.extraTime": true,
+      "shop.refunded": false,
+      "shop.price": eur(89),
+    },
     rows: [
       ["missed both dates", {}, "yes", eur(89)],
       ["due today", { "shop.dueBy": "2026-12-20" }, "no"],
@@ -263,8 +457,18 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "eu.goods.faulty", type: "product", today: "2026-12-20",
-    base: { place: "EU", "product.faulty": true, "product.misused": false, "product.fixed": false, "shop.boughtOn": "2024-12-01", "shop.receivedOn": "2024-12-05", "product.faultOn": "2026-12-05" },
+    rule: "eu.goods.faulty",
+    type: "product",
+    today: "2026-12-20",
+    base: {
+      place: "EU",
+      "product.faulty": true,
+      "product.misused": false,
+      "product.fixed": false,
+      "shop.boughtOn": "2024-12-01",
+      "shop.receivedOn": "2024-12-05",
+      "product.faultOn": "2026-12-05",
+    },
     rows: [
       ["last day of two years", {}, "yes"],
       ["day after two years", { "product.faultOn": "2026-12-06" }, "no"],
@@ -275,8 +479,16 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "eu.late-payment", type: "invoice", today: "2026-12-20",
-    base: { place: "EU", "invoice.business": true, "invoice.workDone": true, "promise.paid": false, "promise.dueOn": "2026-12-19" },
+    rule: "eu.late-payment",
+    type: "invoice",
+    today: "2026-12-20",
+    base: {
+      place: "EU",
+      "invoice.business": true,
+      "invoice.workDone": true,
+      "promise.paid": false,
+      "promise.dueOn": "2026-12-19",
+    },
     rows: [
       ["one day late", {}, "yes", eur(40)],
       ["due today", { "promise.dueOn": "2026-12-20" }, "no"],
@@ -287,8 +499,19 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "us.dot.refund", type: "flight", today: "2026-12-20",
-    base: { "flight.problem": "late", "flight.day": "2026-11-03", "flight.from": JFK, "flight.to": LAX, "flight.delay": 180, "flight.travelled": false, "flight.refunded": false, "flight.price": usd(240) },
+    rule: "us.dot.refund",
+    type: "flight",
+    today: "2026-12-20",
+    base: {
+      "flight.problem": "late",
+      "flight.day": "2026-11-03",
+      "flight.from": JFK,
+      "flight.to": LAX,
+      "flight.delay": 180,
+      "flight.travelled": false,
+      "flight.refunded": false,
+      "flight.price": usd(240),
+    },
     rows: [
       ["domestic, three hours", {}, "yes", usd(240)],
       ["domestic, just under", { "flight.delay": 179 }, "no"],
@@ -301,8 +524,19 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "us.ftc.undelivered", type: "refund", today: "2026-12-20",
-    base: { place: "US", "shop.problem": "undelivered", "shop.online": true, "shop.agreedToWait": false, "shop.boughtOn": "2026-11-01", "shop.dueBy": "2026-12-19", "shop.refunded": false, "shop.price": usd(60) },
+    rule: "us.ftc.undelivered",
+    type: "refund",
+    today: "2026-12-20",
+    base: {
+      place: "US",
+      "shop.problem": "undelivered",
+      "shop.online": true,
+      "shop.agreedToWait": false,
+      "shop.boughtOn": "2026-11-01",
+      "shop.dueBy": "2026-12-19",
+      "shop.refunded": false,
+      "shop.price": usd(60),
+    },
     rows: [
       ["one day late", {}, "yes", usd(60)],
       ["due today", { "shop.dueBy": "2026-12-20" }, "no"],
@@ -313,13 +547,29 @@ export const SUITES: Suite[] = [
     ],
   },
   {
-    rule: "us.regz.billing-error", type: "charge", today: "2026-12-20",
-    base: { place: "US", "charge.credit": true, "charge.kind": "double", "charge.day": "2026-10-10", "charge.statementOn": "2026-10-20", "charge.reported": true, "charge.reportedOn": "2026-12-19", "charge.amount": usd(75) },
+    rule: "us.regz.billing-error",
+    type: "charge",
+    today: "2026-12-20",
+    base: {
+      place: "US",
+      "charge.credit": true,
+      "charge.kind": "double",
+      "charge.day": "2026-10-10",
+      "charge.statementOn": "2026-10-20",
+      "charge.reported": true,
+      "charge.reportedOn": "2026-12-19",
+      "charge.amount": usd(75),
+    },
     rows: [
       ["day sixty", {}, "yes", usd(75)],
       ["day sixty-one", { "charge.reportedOn": "2026-12-20" }, "no"],
       ["not reported yet, day sixty-one", { "charge.reported": false }, "no"],
-      ["not reported yet, still in time", { "charge.reported": false, "charge.statementOn": "2026-12-01" }, "yes", usd(75)],
+      [
+        "not reported yet, still in time",
+        { "charge.reported": false, "charge.statementOn": "2026-12-01" },
+        "yes",
+        usd(75),
+      ],
       ["another kind of problem", { "charge.kind": "other" }, "no"],
       ["statement date not known", without("charge.statementOn"), "unknown"],
       ["debit card", { "charge.credit": false }, "off"],
@@ -327,28 +577,55 @@ export const SUITES: Suite[] = [
   },
   {
     // 26 November 2026 is Thanksgiving, so it is not a business day.
-    rule: "us.rege.unauthorised", type: "charge", today: "2026-12-20",
-    base: { place: "US", "charge.credit": false, "charge.kind": "fraud", "charge.day": "2026-11-20", "charge.alertOn": "2026-11-25", "charge.statementOn": "2026-11-30", "charge.reported": true, "charge.reportedOn": "2026-11-30", "charge.amount": usd(900) },
+    rule: "us.rege.unauthorised",
+    type: "charge",
+    today: "2026-12-20",
+    base: {
+      place: "US",
+      "charge.credit": false,
+      "charge.kind": "fraud",
+      "charge.day": "2026-11-20",
+      "charge.alertOn": "2026-11-25",
+      "charge.statementOn": "2026-11-30",
+      "charge.reported": true,
+      "charge.reportedOn": "2026-11-30",
+      "charge.amount": usd(900),
+    },
     rows: [
       ["second business day, over a holiday", {}, "yes", usd(850)],
       ["third business day", { "charge.reportedOn": "2026-12-01" }, "yes", usd(400)],
       ["small loss", { "charge.amount": usd(30) }, "yes", usd(0)],
       ["charged twice, not fraud", { "charge.kind": "double" }, "no"],
-      ["after sixty days", { "charge.statementOn": "2026-09-01", "charge.alertOn": "2026-09-01", "charge.reportedOn": "2026-11-30" }, "no"],
+      [
+        "after sixty days",
+        { "charge.statementOn": "2026-09-01", "charge.alertOn": "2026-09-01", "charge.reportedOn": "2026-11-30" },
+        "no",
+      ],
       ["reported or not is not known", without("charge.reported"), "unknown"],
       ["credit card", { "charge.credit": true }, "off"],
     ],
   },
-  ...(["any.promise", "any.invoice", "any.promise.extra"] as const).map((rule): Suite => ({
-    rule, type: rule === "any.promise" ? "deposit" : rule === "any.invoice" ? "invoice" : "order", today: "2026-12-20",
-    base: { place: "other", "promise.exists": true, "promise.paid": false, "promise.dueOn": "2026-12-19", "promise.amount": usd(500), "invoice.workDone": true },
-    rows: [
-      ["one day late", {}, "yes", usd(500)],
-      ["due today", { "promise.dueOn": "2026-12-20" }, "no"],
-      ["paid", { "promise.paid": true }, "no"],
-      ["nothing in writing", { "promise.exists": false }, rule === "any.promise.extra" ? "off" : "no"],
-      ["payment not known", without("promise.paid"), "unknown"],
-      ["due date not known", without("promise.dueOn"), "unknown"],
-    ],
-  })),
+  ...(["any.promise", "any.invoice", "any.promise.extra"] as const).map(
+    (rule): Suite => ({
+      rule,
+      type: rule === "any.promise" ? "deposit" : rule === "any.invoice" ? "invoice" : "order",
+      today: "2026-12-20",
+      base: {
+        place: "other",
+        "promise.exists": true,
+        "promise.paid": false,
+        "promise.dueOn": "2026-12-19",
+        "promise.amount": usd(500),
+        "invoice.workDone": true,
+      },
+      rows: [
+        ["one day late", {}, "yes", usd(500)],
+        ["due today", { "promise.dueOn": "2026-12-20" }, "no"],
+        ["paid", { "promise.paid": true }, "no"],
+        ["nothing in writing", { "promise.exists": false }, rule === "any.promise.extra" ? "off" : "no"],
+        ["payment not known", without("promise.paid"), "unknown"],
+        ["due date not known", without("promise.dueOn"), "unknown"],
+      ],
+    }),
+  ),
 ];

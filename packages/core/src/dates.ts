@@ -84,6 +84,7 @@ export function parseDay(text: string, monthFirst = false): Day | null {
   const month = (m: string) => MONTHS.indexOf(m.toLowerCase()) + 1;
   if (!day && dmy && month(dmy[2]!)) day = `${year(dmy[3]!)}-${pad(month(dmy[2]!))}-${pad(dmy[1]!)}`;
   if (!day && mdy && month(mdy[1]!)) day = `${mdy[3]}-${pad(month(mdy[1]!))}-${pad(mdy[2]!)}`;
-  if (!day && num) day = `${year(num[3]!)}-${pad(monthFirst ? num[1]! : num[2]!)}-${pad(monthFirst ? num[2]! : num[1]!)}`;
+  if (!day && num)
+    day = `${year(num[3]!)}-${pad(monthFirst ? num[1]! : num[2]!)}-${pad(monthFirst ? num[2]! : num[1]!)}`;
   return isDay(day) ? day : null;
 }

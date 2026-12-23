@@ -6,8 +6,13 @@
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "bench": "WRITE_REPORT=1 pnpm --filter @owed/evals bench",
+    "mutation": "pnpm --filter @owed/core exec stryker run",
+    "e2e": "pnpm --filter web e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12"

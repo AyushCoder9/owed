@@ -15,11 +15,17 @@ const code = B612_Mono({ subsets: ["latin"], weight: "400", variable: "--font-co
 export const metadata: Metadata = {
   metadataBase: new URL("https://owed-eta.vercel.app"),
   title: { default: "Owed: get back what companies owe you", template: "%s | Owed" },
-  description: "Add a receipt, an email or a photo. Owed works out whether a company owes you money, shows the rule that says so, and helps you get it back.",
+  description:
+    "Add a receipt, an email or a photo. Owed works out whether a company owes you money, shows the rule that says so, and helps you get it back.",
   applicationName: "Owed",
   openGraph: { title: "What's yours comes back around.", siteName: "Owed", type: "website" },
 };
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#FFCB05" }, { media: "(prefers-color-scheme: dark)", color: "#101316" }] };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFCB05" },
+    { media: "(prefers-color-scheme: dark)", color: "#101316" },
+  ],
+};
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const jar = await cookies();
@@ -27,8 +33,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const lang: Lang = wanted.startsWith("hi") ? "hi" : "en";
   const theme = jar.get("theme")?.value;
   return (
-    <html lang={lang} data-theme={theme === "dark" || theme === "light" ? theme : undefined} className={`${latin.variable} ${deva.variable} ${code.variable}`}>
-      <body><LangProvider initial={lang}>{children}</LangProvider><RegisterWorker /></body>
+    <html
+      lang={lang}
+      data-theme={theme === "dark" || theme === "light" ? theme : undefined}
+      className={`${latin.variable} ${deva.variable} ${code.variable}`}
+    >
+      <body>
+        <LangProvider initial={lang}>{children}</LangProvider>
+        <RegisterWorker />
+      </body>
     </html>
   );
 }

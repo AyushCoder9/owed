@@ -7,18 +7,33 @@ import { useLang } from "../../lib/i18n";
 type Mark = { key: FactKey; start: number; end: number };
 
 /** Shows a document's text with the words behind each fact marked in place. */
-export function Paper({ doc, facts, active, onPick, scanning }: { doc: Doc; facts: FactMap; active: FactKey | null; onPick: (k: FactKey | null) => void; scanning?: boolean }) {
+export function Paper({
+  doc,
+  facts,
+  active,
+  onPick,
+  scanning,
+}: {
+  doc: Doc;
+  facts: FactMap;
+  active: FactKey | null;
+  onPick: (k: FactKey | null) => void;
+  scanning?: boolean;
+}) {
   const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const marks: Mark[] = (Object.entries(facts) as [FactKey, NonNullable<FactMap[FactKey]>][])
-    .flatMap(([key, f]) => (f.span?.docId === doc.id && f.span.end > f.span.start ? [{ key, start: f.span.start, end: f.span.end }] : []))
+    .flatMap(([key, f]) =>
+      f.span?.docId === doc.id && f.span.end > f.span.start ? [{ key, start: f.span.start, end: f.span.end }] : [],
+    )
     .sort((a, b) => a.start - b.start || b.end - a.end);
 
   useEffect(() => {
     if (!active) return;
     const el = box.current?.querySelector<HTMLElement>(`[data-fact~="${active}"]`);
     // Scroll only inside the sheet, so choosing a fact never moves the whole page.
-    if (el && box.current) box.current.scrollTo({ top: el.offsetTop - box.current.clientHeight / 2, behavior: "smooth" });
+    if (el && box.current)
+      box.current.scrollTo({ top: el.offsetTop - box.current.clientHeight / 2, behavior: "smooth" });
   }, [active]);
 
   const render = (from: number, to: number): ReactNode[] => {
@@ -30,8 +45,18 @@ export function Paper({ doc, facts, active, onPick, scanning }: { doc: Doc; fact
       const keys = marks.filter((x) => x.start < m.end && x.end > m.start).map((x) => x.key);
       out.push(doc.text.slice(at, m.start));
       out.push(
-        <button type="button" key={m.start} data-fact={keys.join(" ")} className="mark" data-active={active !== null && keys.includes(active)} style={{ animationDelay: scanning ? `${(m.start / Math.max(1, doc.text.length)) * 1.3}s` : undefined }}
-          onPointerEnter={() => onPick(m.key)} onFocus={() => onPick(m.key)} onClick={() => onPick(m.key)} aria-label={`${keys.map((k) => t(factDef(k).label)).join(", ")}: ${doc.text.slice(m.start, m.end)}`}>
+        <button
+          type="button"
+          key={m.start}
+          data-fact={keys.join(" ")}
+          className="mark"
+          data-active={active !== null && keys.includes(active)}
+          style={{ animationDelay: scanning ? `${(m.start / Math.max(1, doc.text.length)) * 1.3}s` : undefined }}
+          onPointerEnter={() => onPick(m.key)}
+          onFocus={() => onPick(m.key)}
+          onClick={() => onPick(m.key)}
+          aria-label={`${keys.map((k) => t(factDef(k).label)).join(", ")}: ${doc.text.slice(m.start, m.end)}`}
+        >
           {doc.text.slice(m.start, m.end)}
         </button>,
       );
@@ -54,9 +79,17 @@ export function Paper({ doc, facts, active, onPick, scanning }: { doc: Doc; fact
       <p className="paper-name code">{doc.name}</p>
       <div className="paper-body">
         {lines.map((l, i) =>
-          l.line.trim() === "" ? <div key={l.start} className="gap" /> : (
-            <p key={l.start} className={chat ? (/\] You:/.test(l.line) ? "bubble me" : "bubble") : i === 0 ? "first" : undefined}>{render(l.start, l.end)}</p>
-          ))}
+          l.line.trim() === "" ? (
+            <div key={l.start} className="gap" />
+          ) : (
+            <p
+              key={l.start}
+              className={chat ? (/\] You:/.test(l.line) ? "bubble me" : "bubble") : i === 0 ? "first" : undefined}
+            >
+              {render(l.start, l.end)}
+            </p>
+          ),
+        )}
       </div>
       {scanning && <span className="beam" aria-hidden="true" />}
     </div>
