@@ -20,7 +20,7 @@ const HINTS: Record<CaseType, [RegExp, number][]> = {
   flight: [[/\b(flight|boarding pass|airline|airways|e-?ticket|PNR)\b/gi, 2], [/\b(departure|arrival|gate|cabin|delayed)\b/gi, 1], [/उड़ान/g, 3]],
   payment: [[/\b(UPI|IMPS|UTR|NEFT|ATM)\b/gi, 2], [/\b(debited|transaction failed|payment failed|reversal|beneficiary)\b/gi, 2], [/भुगतान/g, 2]],
   charge: [[/\b(unauthori[sz]ed|not made by you|did not make|charged twice|duplicate charge|fraud)\b/gi, 4], [/\b(statement|card ending)\b/gi, 1]],
-  refund: [[/\brefund(ed|s)?\b/gi, 2], [/\b(return(ed)?|cancel(led)?|dispatched|not delivered)\b/gi, 1]],
+  refund: [[/\brefund(ed|s)?\b/gi, 2], [/\breturn (requested|request|accepted|received)\b/gi, 2], [/\b(return(ed)?|cancel(led)?|dispatched|not delivered)\b/gi, 1]],
   order: [[/\b(zomato|swiggy|blinkit|zepto|instamart|doordash|uber ?eats|deliveroo)\b/gi, 3], [/\b(missing|wrong item|restaurant|delivery partner)\b/gi, 2]],
   product: [[/\b(warranty|guarantee|defect(ive)?|faulty|stopped working|repair|not turning on)\b/gi, 3], [/\b(serial|model)\b/gi, 1]],
   deposit: [[/\b(security deposit|tenan(t|cy)|landlord|lease|rent(al)? agreement)\b/gi, 3]],

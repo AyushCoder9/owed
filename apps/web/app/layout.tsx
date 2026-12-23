@@ -4,6 +4,7 @@ import { Anek_Devanagari, Anek_Latin, B612_Mono } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { LangProvider } from "../lib/i18n";
+import { RegisterWorker } from "../ui/worker";
 import "./globals.css";
 import "./screens.css";
 
@@ -27,7 +28,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = jar.get("theme")?.value;
   return (
     <html lang={lang} data-theme={theme === "dark" || theme === "light" ? theme : undefined} className={`${latin.variable} ${deva.variable} ${code.variable}`}>
-      <body><LangProvider initial={lang}>{children}</LangProvider></body>
+      <body><LangProvider initial={lang}>{children}</LangProvider><RegisterWorker /></body>
     </html>
   );
 }

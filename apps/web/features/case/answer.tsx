@@ -7,12 +7,13 @@ import { tx, useLang } from "../../lib/i18n";
 import { Icon, TYPE_ICON } from "../../ui/icons";
 import { Button, Choices } from "../../ui/parts";
 import { FactInput } from "./fact-input";
+import { PageView, usePages } from "./page-view";
 import { Paper } from "./paper";
 import { useCase } from "./store";
 import { WhatIf } from "./what-if";
 
 export function AnswerTab({ scanning }: { scanning: boolean }) {
-  const { case: c, act, onTried, error } = useCase();
+  const { case: c, act, onTried, error, mode, addMore } = useCase();
   const { t, lang } = useLang();
   const [active, setActive] = useState<FactKey | null>(null);
   const [editing, setEditing] = useState<FactKey | null>(null);
@@ -21,12 +22,14 @@ export function AnswerTab({ scanning }: { scanning: boolean }) {
   const docs = c.docs.filter((x) => x.text.trim());
   const span = active ? c.facts[active]?.span?.docId : null;
   const doc = docs.find((x) => x.id === (span ?? docId)) ?? docs[0];
+  const [plain, setPlain] = useState(false);
+  const pages = usePages(doc?.id, mode === "app");
   const deciding = decidingFacts(c);
   const keys = [...new Set<FactKey>([...(["company", "flight.number", "payment.amount"] as const).filter((k) => c.facts[k]), ...deciding])];
   const shown = d?.verdict === "owed"
     ? d.results.filter((r) => r.result === "yes" && !r.coveredBy)
     // Otherwise explain only the rule that came closest to an answer.
-    : [...(d?.results ?? [])].sort((a, b) => explain(a.proof, "en").filter((l) => l.result === "unknown").length - explain(b.proof, "en").filter((l) => l.result === "unknown").length).slice(0, 1);
+    : (d?.results ?? []).filter((r) => d?.verdict !== "need-info" || r.result === "unknown").sort((a, b) => explain(a.proof, "en").filter((l) => l.result === "unknown").length - explain(b.proof, "en").filter((l) => l.result === "unknown").length).slice(0, 1);
   const unchecked = keys.filter((k) => c.facts[k]?.span && !c.facts[k]?.confirmed);
 
   useEffect(() => { if (active) onTried?.(3); }, [active, onTried]);
@@ -37,11 +40,16 @@ export function AnswerTab({ scanning }: { scanning: boolean }) {
       {doc && (
         <div className="stack answer-doc">
           {docs.length > 1 && <Choices label={t(tx("Documents", "दस्तावेज़"))} value={doc.id} onChange={(id) => { setActive(null); setDocId(id); }} options={docs.map((x) => ({ id: x.id, label: x.name }))} />}
-          <Paper doc={doc} facts={c.facts} active={active} onPick={setActive} scanning={scanning} />
+          {pages.length > 0 && !plain ? <PageView doc={doc} pages={pages} facts={c.facts} active={active} onPick={setActive} /> : <Paper doc={doc} facts={c.facts} active={active} onPick={setActive} scanning={scanning} />}
+          <div className="row">
+            {pages.length > 0 && <Button size="small" onPress={() => setPlain(!plain)}>{plain ? t(tx("Show the page", "पन्ना दिखाएँ")) : t(tx("Show the text", "टेक्स्ट दिखाएँ"))}</Button>}
+            {addMore}
+          </div>
         </div>
       )}
 
       <div className="stack" style={{ "--gap": "1.75rem" } as React.CSSProperties}>
+        {!doc && addMore}
         {!c.type && (
           <section className="stack">
             <h3 className="wide h3">{t(tx("What is this about?", "यह किस बारे में है?"))}</h3>
@@ -124,7 +132,7 @@ export function AnswerTab({ scanning }: { scanning: boolean }) {
           <p className="small soft">{t(tx("This is information, not legal advice.", "यह जानकारी है, क़ानूनी सलाह नहीं।"))}</p>
         </section>
       )}
-      {d && d.verdict !== "no-rule" && deciding.length > 0 && <div className="rules-used"><WhatIf /></div>}
+      {d && (d.verdict === "owed" || d.verdict === "not-owed") && deciding.length > 0 && <div className="rules-used"><WhatIf /></div>}
     </div>
   );
 }

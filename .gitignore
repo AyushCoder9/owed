@@ -33,3 +33,6 @@ reports/
 
 # local database
 .data/
+
+# copied from packages at build time
+apps/web/public/vendor/

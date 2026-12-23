@@ -1,0 +1,8 @@
+{
+  "name": "@owed/evals",
+  "private": true,
+  "type": "module",
+  "scripts": { "typecheck": "tsc -p .", "bench": "vitest run", "test": "vitest run" },
+  "dependencies": { "@owed/ai": "workspace:*", "@owed/core": "workspace:*", "@owed/rules": "workspace:*", "@owed/samples": "workspace:*" },
+  "devDependencies": { "@types/node": "^26.6.12", "typescript": "^5.9.3", "vitest": "^5.1.2" }
+}

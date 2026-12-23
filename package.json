@@ -11,5 +11,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "onnxruntime-web": "1.24.3"
+    }
   }
 }

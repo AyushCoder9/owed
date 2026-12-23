@@ -1,17 +1,19 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { fileURLToPath } from "node:url";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { type Action, apply, type Case, type Context, newCase, nextStep, sameEvent } from "@owed/core";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { type Box, Vault } from "./crypto.ts";
-import * as schema from "./schema.ts";
+import { type Box, Vault } from "./crypto";
+import * as schema from "./schema";
 
-export { Vault } from "./crypto.ts";
-export * as schema from "./schema.ts";
+export { Vault } from "./crypto";
+export * as schema from "./schema";
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-export const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
+/** Every workspace sits two folders below the root, so this holds for the app and for the tests. */
+const MIGRATIONS = join(process.cwd(), "../../packages/db/migrations");
 
 /** Postgres when a URL is given. Otherwise an in-process database, so nobody needs Docker to start. */
 export async function connect(url: string | undefined, dir?: string): Promise<{ db: Db; close: () => Promise<void> }> {
@@ -21,6 +23,7 @@ export async function connect(url: string | undefined, dir?: string): Promise<{ 
     return { db: drizzle(pool, { schema }) as unknown as Db, close: () => pool.end() };
   }
   const [{ drizzle }, { PGlite }, { migrate }] = await Promise.all([import("drizzle-orm/pglite"), import("@electric-sql/pglite"), import("drizzle-orm/pglite/migrator")]);
+  if (dir) mkdirSync(dir, { recursive: true });
   const client = new PGlite(dir);
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS });
@@ -79,6 +82,12 @@ export class Store {
       if (Object.keys({ ...rest, ...sealed }).length) await tx.update(schema.settings).set({ ...rest, ...sealed });
       return this.load(tx);
     });
+  /** Shares a result only when the user has said yes. One row per person and company, whatever they do. */
+  shareOutcome = async (row: { company: string; type: string; paid: boolean; days: number }) => {
+    if (!(await this.settings()).shareOutcomes) return;
+    const person = this.vault.code(`outcome:${this.userId}:${row.company.toLowerCase()}:${row.type}`);
+    await this.db.insert(schema.outcomes).values({ ...row, person, month: new Date().toISOString().slice(0, 7) }).onConflictDoUpdate({ target: schema.outcomes.person, set: { paid: row.paid, days: row.days } });
+  };
   modelKey = () => this.run(async (tx) => { const s = await this.load(tx); return s.modelKey ? (await this.key(tx)).unseal(s.modelKey) : null; });
 
   list = (): Promise<SavedCase[]> => this.run(async (tx) => {
@@ -93,7 +102,7 @@ export class Store {
   });
 
   /** Applies actions once. The row lock makes two tabs take turns instead of overwriting each other. */
-  act = (id: string | null, key: string, actions: Action[], ctx: Context): Promise<SavedCase> => this.run(async (tx) => {
+  act = (id: string | null, key: string, actions: Action[], ctx: Context, check?: (after: Case) => void): Promise<SavedCase> => this.run(async (tx) => {
     const settings = await this.load(tx);
     const box = await this.key(tx);
     const caseId = id ?? `c_${this.vault.code(`${this.userId}:${key}`).replace(/[-_]/g, "x").slice(0, 22)}`;
@@ -104,6 +113,7 @@ export class Store {
     if (fresh.length === 0) return { case: before, version: row?.version ?? 1 };
 
     const after = actions.reduce((c, a) => apply(c, a, ctx), before);
+    check?.(after);
     if (actions.some((a) => a.type === "sent")) {
       const others = await tx.select().from(schema.cases);
       const twin = others.filter((o) => o.id !== caseId).map((o) => JSON.parse(box.unseal(o.body)) as Case).find((o) => o.asks.length > 0 && sameEvent(o, after));
@@ -172,6 +182,14 @@ export class Store {
       await tx.insert(schema.jobs).values({ id: randomUUID(), userId: this.userId, caseId: id, kind: "answer-late", dueOn: day, runAt: morningOf(day, (await this.load(tx)).timeZone) }).onConflictDoNothing();
     }
   });
+}
+
+export const MIN_PEOPLE = 20;
+/** Groups smaller than the minimum never leave the database. */
+export async function sharedOutcomes(db: Db) {
+  const o = schema.outcomes;
+  return db.select({ company: o.company, type: o.type, people: sql<number>`count(*)::int`, paid: sql<number>`count(*) filter (where ${o.paid})::int`, days: sql<number>`coalesce(percentile_cont(0.5) within group (order by ${o.days}) filter (where ${o.paid}), 0)::int` })
+    .from(o).groupBy(o.company, o.type).having(sql`count(*) >= ${MIN_PEOPLE}`).limit(200);
 }
 
 /** Removes a user and everything tied to them, then looks for leftovers. */

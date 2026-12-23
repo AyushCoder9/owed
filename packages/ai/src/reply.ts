@@ -24,7 +24,24 @@ export type ReplyCheck = { overall: ReplyLabel | "unclear"; flags: Flag[] };
 
 const sentences = (text: string) => [...text.matchAll(/[^.!?\n]+[.!?]*/g)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length })).filter((s) => /\w{2}/.test(s.text));
 
-const STURGEON = "a technical problem in an aircraft which leads to the cancellation or delay of a flight is not covered by the concept of ‘extraordinary circumstances’";
+const PAID = "(?:paid|credited|refunded|transferred|sent|released|issued|processed|completed?|settled|posted|returned|made|reversed)";
+const MONEY = "(?:refund|payment|money|compensation|amount|sum|credit|transfer|reversal|claim|you|account|this)";
+/** What companies tend to write, grouped by what it means for the claim. */
+const SAYS = {
+  policy: /\b(polic(y|ies)|(our|the|internal) (terms|guidelines|rules)|terms and conditions|conditions of carriage|company rules|guidelines)\b/i,
+  technical: /\b(technical|mechanical) (issue|fault|problem|defect|reason|failure)|\b(maintenance|crew shortage)\b|\b(defect|fault) (in|that|was)\b/i,
+  denies: /\bnot (be )?(entitled|eligible|liable|qualif\w+)|\b(claim|request)\b[^.]*\b(rejected|refused|declined|fails|denied)\b|\b(reject|decline|refuse)\b[^.]*\b(claim|request)\b|\bno (legal basis|compensation)|\b(do|does|did) not (pay|cover|qualify)|\bowe (you )?nothing|nothing is payable|\bonly (due|payable|paid) (for|when|if)|extraordinary circumstance/i,
+  offersLess: /\b(vouchers?|coupons?|goodwill|bonus|points|miles|loyalty|store credit|credit note|wallet|complimentary|upgrade|waive|half|partial|final offer|full and final|most we can|taxes only|instead of (cash|money)|credits)\b|\d\s?% (off|refund)|\brefund\b[^.]*\bbut not\b/i,
+  alreadyPaid: new RegExp(`\\b(?:was|were|been|has|have|is|already)\\b[^.]*\\b${PAID}\\b`, "i"),
+  future: /\b(will|shall|'ll|once|when|if|being|going to|expect|yet to)\b/i,
+  asks: /\b(please|kindly|could you|can you|would you)\b[^.?]*\b(send|share|provide|confirm|attach|upload|fill|resend|let us know|tell us|reply)\b|\bwe('d| would)? (need|require)\b|\bwe are missing\b|\b(what|which) (is|was|are) your\b|\bneed (the|your|a)\b/i,
+  agrees: new RegExp(`\\b(?:will|shall|'ll|agreed?|accept(?:ed)?|approved|happy to|glad to|in your favou?r|successful|you are right)\\b[^.]*\\b(?:pay|paid|refund(?:ed)?|credit(?:ed)?|transfer(?:red)?|${MONEY.slice(3, -1)})\\b|\\b(?:claim|refund|compensation|request)\\b[^.]*\\b(?:approved|accepted|successful)\\b|\\b(?:in your favou?r|sending the full)\\b`, "i"),
+  negative: /\b(not|unable|cannot|no longer|regret|unfortunately|never|nothing)\b|n't\b/i,
+  money: /\b(refund|compensat\w*|pay\w*|claim|liab\w*|owe)\b/i,
+  sendsAway: /\b(contact (them|the)|reach out to|raise (it|this) with|speak to|open a new|deal with this|handled by|seller is responsible|check with your)\b/i,
+  stalls: /\b(due course|as soon as possible|high volumes?|working on it|under review|look(ing)? into|patience|escalated|revert|shortly|earliest|\d+ (working|business) days|get back to you|relevant team|noted your)\b/i,
+};
+const TECHNICAL = { quote: "a technical problem in an aircraft which leads to the cancellation or delay of a flight is not covered by the concept of ‘extraordinary circumstances’", from: "Court of Justice, C-402/07 Sturgeon", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62007CJ0402" };
 const SAY = {
   ask: { en: "Ask for the written clause and the date it was published.", hi: "लिखित नियम और उसके प्रकाशन की तारीख़ माँगें।" },
   pay: { en: "Ask for the payment reference and date. Mark it settled only when you see the money.", hi: "भुगतान संदर्भ और तारीख़ माँगें। पैसा दिखने पर ही निपटा मानें।" },
@@ -37,7 +54,7 @@ const SAY = {
 
 /** Labels a company's reply. Each label quotes their words, and the rule or policy when there is one. */
 export function checkReply(reply: string, c: Case, rules: readonly Rule[]): ReplyCheck {
-  const lead = provenRules(c, rules)[0];
+  const lead = provenRules(c, rules)[0], lead261 = lead?.id.startsWith("eu.261") ?? false;
   const law = lead ? { quote: quoteFor(lead, c), from: `${lead.source.publisher}, ${lead.source.reference}`, url: lead.source.url } : null;
   const owed = c.decision?.total ?? [];
   const company = String(c.facts.company?.value ?? "").toLowerCase();
@@ -45,37 +62,30 @@ export function checkReply(reply: string, c: Case, rules: readonly Rule[]): Repl
   const flags: Flag[] = [];
 
   for (const s of sentences(reply)) {
-    const t = s.text;
-    const add = (label: ReplyLabel, say: Text, against: Flag["against"] = null) => {
-      const lead = t.length - t.trimStart().length;
-      flags.push({ label, start: s.start + lead, end: s.end, quote: t.trim(), against, say });
-    };
-    const negative = /\b(not|unable|cannot|can't|won't|no longer|decline|regret|reject(ed)?|ineligible)\b/i.test(t);
+    const t = s.text, lead = t.length - t.trimStart().length;
+    const add = (label: ReplyLabel, say: Text, against: Flag["against"] = null) => flags.push({ label, start: s.start + lead, end: s.end, quote: t.trim(), against, say });
     const amounts = [...t.matchAll(/(?:₹|Rs\.?|INR|€|EUR|\$|USD|£)\s?\d[\d,.]*/gi)].map((m) => parseMoney(m[0])).filter((m): m is Money => m !== null);
-    const total = (m: Money) => owed.find((o) => o.currency === m.currency);
+    const less = amounts.some((m) => owed.some((o) => o.currency === m.currency && m.minor < o.minor));
 
-    if (/\b(was|were|been|have|has|is)\b[^.]*\b(already )?(paid|credited|refunded|processed|completed|transferred)\b/i.test(t) && !negative && !/\b(will|shall|once|when|if)\b/i.test(t)) {
-      add("unproven-payment", SAY.pay);
-    } else if (/\btechnical (issue|fault|problem|defect|reason)|mechanical|maintenance\b/i.test(t) && c.type === "flight" && lead?.id.startsWith("eu.261")) {
-      add("contradicts", SAY.rule, { quote: STURGEON, from: "Court of Justice, C-402/07 Sturgeon", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62007CJ0402" });
-    } else if (/\b(polic(y|ies)|terms( and conditions)?|as per our|our rules|guidelines)\b/i.test(t) && (negative || /\b(within|only|must|after|before|non-?refundable|final)\b/i.test(t))) {
+    // Strongest signal first. A made-up policy often also offers a voucher, and the policy is what matters.
+    if (SAYS.policy.test(t) && !/privacy policy/i.test(t)) {
       const words = new Set(t.toLowerCase().match(/[a-z]{4,}/g) ?? []);
       const match = held.find((p) => (p.quote.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => words.has(w)).length >= 4);
       if (match) add("contradicts", SAY.rule, law);
       else add("invented", SAY.ask, held[0] ? { quote: held[0].quote, from: `${held[0].company}, ${held[0].clause}`, url: held[0].url } : law);
-    } else if (/\b(voucher|coupon|credits?|goodwill|wallet|points)\b/i.test(t) && !/credit card/i.test(t)) {
-      add("partial", SAY.hold, law);
-    } else if (amounts.some((m) => total(m) && m.minor < total(m)!.minor) && !negative) {
-      add("partial", SAY.hold, law);
-    } else if (/\b(will (be )?(pay|paid|refund(ed)?|process(ed)?|credit(ed)?|transfer(red)?)|have (approved|accepted)|(is|been) approved|agree to pay)\b/i.test(t) && !negative) {
-      add("accepted", SAY.good);
-    } else if (/\b(please (send|share|provide|attach|confirm|upload)|could you (send|share|provide)|we (need|require)|kindly (share|provide|send))\b/i.test(t)) {
-      add("asks-info", SAY.send);
-    } else if (/\b(contact|reach out to|raise (it|this) with|speak to)\b[^.]*\b(airport|bank|restaurant|seller|courier|partner|merchant|agent|them)\b/i.test(t) || (negative && /\b(refund|compensat|claim|pay|eligible|liab)/i.test(t))) {
-      add(negative && law ? "contradicts" : "dodge", negative ? SAY.rule : SAY.date, law);
-    } else if (/\b(due course|as soon as possible|high volumes?|working on it|being reviewed|look(ing)? into|patience|escalated to|revert|shortly|\d+ (working|business) days)\b/i.test(t)) {
-      add("dodge", SAY.date);
-    }
+    } else if (c.type === "flight" && lead261 && SAYS.technical.test(t)) add("contradicts", SAY.rule, TECHNICAL);
+    else if (SAYS.denies.test(t)) add("contradicts", SAY.rule, law);
+    else if (SAYS.offersLess.test(t) || (less && !SAYS.negative.test(t))) add("partial", SAY.hold, law);
+    else if (SAYS.alreadyPaid.test(t) && !SAYS.future.test(t) && !SAYS.negative.test(t)) add("unproven-payment", SAY.pay);
+    else if (SAYS.asks.test(t) && !SAYS.sendsAway.test(t)) add("asks-info", SAY.send);
+    else if (SAYS.agrees.test(t) && !SAYS.negative.test(t) && !SAYS.sendsAway.test(t)) add("accepted", SAY.good);
+    else if (SAYS.negative.test(t) && SAYS.money.test(t)) add("contradicts", SAY.rule, law);
+    else if (SAYS.sendsAway.test(t) || SAYS.stalls.test(t)) add("dodge", SAY.date);
+  }
+  // Polite words with no yes, no or question in them are an answer too: they avoided the claim.
+  if (flags.length === 0 && reply.trim().length > 25) {
+    const longest = sentences(reply).sort((a, b) => b.text.length - a.text.length)[0];
+    if (longest) { const lead = longest.text.length - longest.text.trimStart().length; flags.push({ label: "dodge", start: longest.start + lead, end: longest.end, quote: longest.text.trim(), against: null, say: SAY.date }); }
   }
   const order: ReplyLabel[] = ["invented", "contradicts", "unproven-payment", "partial", "asks-info", "accepted", "dodge"];
   return { overall: order.find((l) => flags.some((f) => f.label === l)) ?? "unclear", flags };

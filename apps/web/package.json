@@ -3,21 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/copy-assets.mjs && next dev",
+    "build": "node scripts/copy-assets.mjs && next build",
+    "vercel-build": "node --experimental-strip-types ../../packages/db/src/migrate.ts && pnpm build",
     "start": "next start",
     "typecheck": "next typegen && tsc -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^4.0.2",
     "@better-auth/passkey": "^1.7.31",
-    "@neondatabase/serverless": "^1.2.2",
     "@number-flow/react": "^0.6.2",
     "@owed/ai": "workspace:*",
     "@owed/core": "workspace:*",
+    "@owed/db": "workspace:*",
     "@owed/rules": "workspace:*",
     "@owed/samples": "workspace:*",
+    "@paddleocr/paddleocr-js": "^0.4.2",
     "@react-three/fiber": "^9.8.2",
     "@upstash/qstash": "^2.13.0",
     "better-auth": "^1.7.31",
@@ -44,6 +47,8 @@
     "@types/three": "^0.188.0",
     "@types/web-push": "^3.6.4",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "onnxruntime-web": "1.24.3",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

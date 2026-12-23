@@ -18,6 +18,8 @@ export type CaseStore = {
   onTried?: (feature: number) => void;
   /** Present only when a model is connected and today's allowance is not used up. */
   improve?: (kind: "letter" | "reply", text: string) => Promise<string | null>;
+  /** The app puts its "add a document" control here. */
+  addMore?: ReactNode;
   jump?: (days: number) => void;
 };
 const Ctx = createContext<CaseStore | null>(null);

@@ -147,6 +147,8 @@
 @keyframes rise { from { opacity: 0; translate: 0 14px; } }
 @keyframes flip { from { rotate: x -90deg; } }
 @keyframes sweep { from { top: -4%; opacity: 1; } 92% { opacity: 1; } to { top: 102%; opacity: 0; } }
+@keyframes breathe { to { opacity: .55; } }
+@keyframes across { to { left: calc(100% - 6px); } }
 @keyframes inkin { from { background-size: 0 100%; } }
 
 @media (prefers-reduced-motion: reduce) {
