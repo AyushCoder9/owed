@@ -1,0 +1,9 @@
+{
+  "name": "@owed/ai",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./models": "./src/models.ts" },
+  "scripts": { "typecheck": "tsc -p .", "test": "vitest run" },
+  "dependencies": { "@owed/core": "workspace:*", "@owed/rules": "workspace:*", "zod": "^4.6.7" },
+  "devDependencies": { "@types/node": "^26.6.12", "typescript": "^5.9.3", "vitest": "^5.1.2" }
+}
