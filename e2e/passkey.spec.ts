@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { paste, UPI } from "./helpers";
+import { expect } from "@playwright/test";
+import { paste, test, UPI } from "./helpers";
 
 test("a passkey turns a guest into an account, and signs back in", async ({ page, context }) => {
   const cdp = await context.newCDPSession(page);

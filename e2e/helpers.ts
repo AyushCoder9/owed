@@ -1,5 +1,18 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
+
+/** Every visit waits until the page can answer a tap. */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page);
+    page.goto = async (url, options) => {
+      const response = await goto(url, options);
+      await page.locator("html[data-ready]").waitFor({ state: "attached" });
+      return response;
+    };
+    await use(page);
+  },
+});
 
 export const tab = (page: Page, name: string) => page.getByTestId("bench").getByRole("tab", { name }).click();
 export const pickSample = async (page: Page, name: RegExp) => {

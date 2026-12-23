@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 
 test("the whole claim can be made with a keyboard", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari tabs to links only when a system setting is on");

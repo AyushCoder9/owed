@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { clean, paste, tab, UPI } from "./helpers";
+import { expect } from "@playwright/test";
+import { clean, paste, tab, test, UPI } from "./helpers";
 
 for (const theme of ["light", "dark"] as const) {
   test(`every screen passes the accessibility check, ${theme}`, async ({ page }) => {

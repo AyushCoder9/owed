@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { fits, pickSample, tab } from "./helpers";
+import { expect } from "@playwright/test";
+import { fits, pickSample, tab, test } from "./helpers";
 
 test("a visitor can try all sixteen features", async ({ page }) => {
   await page.goto("/");

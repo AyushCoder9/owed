@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { paste, UPI } from "./helpers";
+import { expect } from "@playwright/test";
+import { paste, test, UPI } from "./helpers";
 
 test("one guest can't reach another guest's case", async ({ browser }) => {
   const a = await browser.newContext(),

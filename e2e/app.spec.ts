@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { answer, paste, tab, UPI } from "./helpers";
+import { expect } from "@playwright/test";
+import { answer, paste, tab, test, UPI } from "./helpers";
 
 const FILES = new URL("./files/", import.meta.url).pathname;
 const choose = async (page: import("@playwright/test").Page, file: string) => {
