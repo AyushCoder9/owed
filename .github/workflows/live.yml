@@ -1,0 +1,32 @@
+name: Live check
+# Runs after each production deploy, and by hand.
+on:
+  deployment_status:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment_status.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LIVE_URL: https://owed-eta.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Can every request get through?
+        run: |
+          fail=0
+          for i in $(seq 1 60); do
+            for path in /terms "/api/outcomes?n=$i"; do
+              curl -s -o /dev/null -m 15 -w "%{http_code} %{time_total}\n" "$LIVE_URL$path" >> times.txt || fail=$((fail+1))
+            done
+          done
+          echo "failed: $fail of 120"; awk '{print $2}' times.txt | sort -n | awk '{a[NR]=$1} END {print "median", a[int(NR/2)], "slowest", a[NR]}'
+          test "$fail" -le 1
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web exec playwright test --project=desktop
