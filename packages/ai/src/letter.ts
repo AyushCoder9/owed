@@ -35,7 +35,11 @@ export function buildLetter(c: Case, rules: readonly Rule[], opts: { lang: Lang;
   const due = formatDay(dueDay(today, lead.payWithin.days, lead.payWithin.calendar), hi ? "hi-IN" : "en-GB");
   const facts = decidingFacts(c).filter((k) => !SKIP.has(k) && c.facts[k]?.value !== null && c.facts[k]?.value !== false);
   const extras = (["flight.number", "payment.reference", "payment.amount", "order.items"] as const).filter((k) => c.facts[k]?.value);
-  const lines = [...new Set<FactKey>([...extras, ...facts])].map((k) => `${factDef(k).label[lang]}: ${showValue(k, c.facts[k]?.value ?? null, lang)}`);
+  const lines = [...new Set<FactKey>([...extras, ...facts])].map((k) => {
+    const label = factDef(k).label[lang], value = c.facts[k]?.value ?? null;
+    if (value === true) return label;
+    return k.endsWith(".problem") ? showValue(k, value, lang) : `${label}: ${showValue(k, value, lang)}`;
+  });
 
   let n = 0;
   const text = (t: string): Block => ({ id: `b${n++}`, kind: "text", text: t });
@@ -54,7 +58,7 @@ export function buildLetter(c: Case, rules: readonly Rule[], opts: { lang: Lang;
       blocks.push({ id: `b${n++}`, kind: "quote", text: quote, ruleId: rule.id });
     }
     const amount = c.decision.results.find((r) => r.ruleId === rule.id)?.amount;
-    if (amount) blocks.push(text(amount.steps.map((s) => `${s.text[lang]}${s.amount && amount.steps.length > 1 ? `: ${formatMoney(s.amount)}` : ""}.`).join("\n")));
+    if (amount) blocks.push(text(`${hi ? "राशि कैसे बनी" : "How the amount is worked out"}:\n${amount.steps.map((s) => `- ${s.text[lang]}${s.amount ? `: ${formatMoney(s.amount)}` : ""}`).join("\n")}`));
   }
   blocks.push(
     text(hi ? `कृपया ${due} तक भुगतान करें या लिखित में कारण बताएँ, और वह नियम भी जिस पर आप निर्भर हैं।` : `Please pay by ${due}, or tell me in writing why not and which rule you rely on.`),

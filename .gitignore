@@ -30,3 +30,6 @@ ml/runs/
 # mutation testing
 .stryker-tmp/
 reports/
+
+# local database
+.data/

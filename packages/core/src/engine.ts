@@ -24,6 +24,8 @@ export type ProofNode = {
   missing: FactKey[];
   /** What we measured, such as the number of days, when there is a number. */
   measured?: number;
+  /** What the case says, so a failed check can show the difference. */
+  actual?: Value;
   children?: ProofNode[];
 };
 
@@ -128,7 +130,7 @@ export function prove(cond: Cond, f: Facts): ProofNode {
     const v = f.get(key);
     return v === undefined
       ? { cond, result: "unknown", missing: [key] }
-      : { cond, result: tri(test(v)), missing: [], measured: typeof v === "number" ? v : undefined };
+      : { cond, result: tri(test(v)), missing: [], actual: v, measured: typeof v === "number" ? v : undefined };
   };
   switch (cond.op) {
     case "all":
