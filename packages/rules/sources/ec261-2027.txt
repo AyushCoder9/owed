@@ -1,0 +1,100 @@
+Source: https://eur-lex.europa.eu/eli/reg/2026/2202/oj
+Copied: 2026-12-23
+
+(6) 
+Article 5 is replaced by the following: 
+‘Article 5 
+Cancellation 
+1. In the case of cancellation of a flight, the operating air carrier of the cancelled flight shall immediately inform the passengers concerned. The operating air carrier shall, at the same time, specify to the passengers concerned their specific rights under this Regulation applicable to the case, in particular as regards reimbursement or rerouting under Article 8 and assistance under Article 9, as well as the information on the process for requesting compensation set out in Article 7 and on the handling of complaints under Article 15a. 
+The operating air carrier shall, without undue delay, specify to the passengers concerned the reason for the cancellation. 
+2. The operating air carrier of the cancelled flight shall, without undue delay, offer the passengers concerned the choice between reimbursement and rerouting in accordance with Article 8. 
+3. The operating air carrier shall offer assistance to the passengers concerned in accordance with Article 9. 
+4. Passengers shall have the right to receive, upon request, compensation from the operating air carrier of the cancelled flight in accordance with Article 7. 
+5. The right to receive compensation under paragraph 4 shall not apply if the passengers have been informed of the cancellation at least 14 calendar days before the date of departure indicated on the passenger’s ticket or if they are informed of the cancellation less than 14 calendar days before the scheduled time of departure and are offered rerouting, allowing them to depart no more than one hour before the scheduled time of departure and to reach their final destination less than two hours after the scheduled time of arrival. The burden of proof with regard to establishing whether and when the passenger has been informed of the cancellation of the flight shall rest with the operating air carrier. 
+6. The right to receive reimbursement and rerouting as set out in paragraph 2 and compensation as set out in paragraph 4 shall not apply where the aircraft took off but diverted to an airport other than the airport of arrival indicated on the ticket, if the actual airport of arrival and the airport of arrival indicated on the ticket serve the same town, city or region and the air carrier provided the passenger with transport to the airport of arrival indicated on the ticket, under the condition that the delay at arrival at the airport of arrival indicated on the ticket does not exceed three hours. For this purpose, the burden of proof with regard to establishing the time of arrival, by alternative means of transport, at the airport of arrival indicated on the ticket shall rest with the operating air carrier. 
+The first subparagraph of this paragraph shall not apply in cases where passengers with specific needs referred to in Article 11(3) or any persons accompanying those passengers are either denied a ticket for or embarkation upon the alternative means of transport on the grounds of any applicable safety requirement or physical impossibility of embarkation, or are unable to use that transport service due to the unavailability of assistance. The operating air carrier shall make reasonable efforts to enable such passengers’ access to alternative means of transport. The delay at arrival at the airport of arrival indicated on the ticket shall be calculated based on the time of arrival of the transport service which was provided by the operating air carrier and which passengers with specific needs or, if applicable, any persons accompanying them, actually took or could take in order to reach that airport.’ 
+ ; 
+(7) 
+Article 6 is replaced by the following: 
+‘Article 6 
+Delay 
+1. When an operating air carrier expects a flight to be delayed at departure or at arrival, it shall inform the passengers concerned immediately, where possible, but at the latest, by the time of departure indicated on the passenger’s ticket. To the extent possible, passengers shall receive regular updates in real time. The operating air carrier shall, at the same time, inform the passengers concerned of their specific rights under this Regulation applicable to the case, in particular as regards assistance under Article 9, and provide information on the process for requesting compensation set out in Article 7 and on the handling of complaints under Article 15a. 
+The operating air carrier shall, without undue delay, provide the passengers concerned with the reasons for the delay of the flight at departure or at arrival. 
+2. The operating air carrier shall offer assistance to the passengers concerned in accordance with Article 9. 
+3. When the delay at departure reaches five hours, the operating air carrier shall, without undue delay, offer the passengers concerned reimbursement in accordance with Article 8(1), first subparagraph, point (a). 
+4. Passengers shall have the right to receive, upon request, compensation from the operating air carrier of the delayed flight in accordance with Article 7 when they reach their final destination with a delay at arrival exceeding three hours.’ 
+ ; 
+(8) 
+the following articles are inserted: 
+‘Article 6a 
+Tarmac delay 
+1. In the event of a tarmac delay, the operating air carrier shall, to the extent possible, provide passengers with regular and real-time updates. 
+2. Subject to safety or security constraints, where a tarmac delay occurs, the operating air carrier shall ensure adequate heating or cooling of the passenger cabin and free of charge access to toilet facilities on board and shall ensure that passengers referred to in Article 11 receive the required attention. Unless it would extend the tarmac delay or unless it cannot be reconciled with air safety or air security requirements, the operating air carrier shall provide drinking water free of charge on board. 
+3. Where a tarmac delay reaches two hours in an airport with commercial passenger traffic situated in a territory of a Member State to which the Treaties apply, the aircraft shall proceed to the gate or to another suitable disembarkation point where passengers shall be allowed to disembark. Beyond that deadline, a tarmac delay can only be prolonged if there are safety, immigration, air traffic control or security-related reasons why the aircraft cannot leave its position on the tarmac. 
+4. Passengers disembarked in accordance with paragraph 3 of this Article shall be entitled to the rights provided for in Article 6 and, where applicable, Article 11, taking into account the tarmac delay and the time of departure indicated on the passenger’s ticket. 
+Article 6b 
+Missed connecting flight during journeys performed pursuant to a single air transport contract 
+1. Where a passenger misses a connecting flight during a journey as a result of a disruption to the preceding flight, the operating air carrier of the preceding flight shall be responsible for rerouting the passenger in accordance with Article 8(1), first subparagraph, point (b), and for providing assistance in accordance with Article 9. 
+2. Where the operating air carrier cannot reroute the passenger within five hours from the time of departure indicated on the passenger’s ticket of the missed connecting flight, the operating air carrier shall, without undue delay, also offer the passengers concerned reimbursement in accordance with Article 8(1), first subparagraph, point (a). 
+3. Passengers shall also have a right to receive, upon request, compensation from the air carrier operating the disrupted flight in accordance with Article 7, if they reach their final destination with a delay at arrival exceeding three hours. 
+By way of derogation from the definition of delay at arrival, in the case of missed connecting flights, the delay at arrival shall be calculated from the time of arrival at the final destination, as indicated on the passenger’s ticket, prior to the missed connecting flight. 
+Article 6c 
+Extraordinary circumstances 
+1. For the purpose of this Regulation, extraordinary circumstances include, but are not limited to, the events on the list of extraordinary circumstances set out in the Annex. 
+2. An operating air carrier shall be obliged to pay compensation in accordance with Article 7, unless it can prove that the cancellation, delay or missed connecting flight was caused by extraordinary circumstances and the cancellation, delay or missed connecting flight could not have been avoided even if the air carrier had taken all reasonable measures. Extraordinary circumstances may only be invoked where there is a direct causal link between the occurrence of that circumstance and the disruption to the flight. The burden of proof with regard to establishing the existence of that direct causal link and establishing that the air carrier has taken all reasonable measures to avoid the disruption shall rest with the operating air carrier.’ 
+ ; 
+(9) 
+Article 7 is replaced by the following: 
+‘Article 7 
+Right to compensation 
+1. Where reference is made to this Article, passengers shall receive compensation amounting to: 
+(a) 
+EUR 250 for journeys of 1 500 kilometres or less; 
+(b) 
+EUR 400 for all intra-Union journeys of more than 1 500 kilometres, and for all other journeys between 1 500 kilometres and 3 500 kilometres; 
+(c) 
+EUR 600 for all journeys not falling under points (a) or (b). 
+2. Operating air carriers may reduce the compensation provided for in paragraph 1, point (c), by 50 % if the arrival time does not exceed the scheduled arrival time of the journey originally booked by four hours and where: 
+(a) 
+passengers are offered rerouting at a later time to their final destination on an alternative flight pursuant to Article 8(1), first subparagraph, point (b); or 
+(b) 
+there is a delay at arrival of the journey originally booked. 
+3. In the case of rerouting in accordance with Article 8(1), first subparagraph, point (b), after a cancellation, where the rerouted journey is scheduled to depart more than one hour before the scheduled departure time of the original journey or flight, the operating air carrier may reduce the compensation provided for in Article 5: 
+(a) 
+by 50 % if the scheduled time of departure is brought forward by less than two hours and the passenger has taken the flight; 
+(b) 
+by 25 % if the scheduled time of departure is brought forward by less than three hours and the passenger has taken the flight. 
+4. Where a passenger may have a right to compensation in accordance with Article 5(4), Article 6(4) or Article 6b(3), the operating air carrier shall, within 96 hours of the termination of the journey, electronically provide the passenger, on a durable medium, with information on the passenger’s right to compensation, and clear instructions on how to submit a request for compensation. 
+5. In determining the distances for the purpose of this Regulation, the basis for the calculation shall be the distance between the initial point of departure and the final destination. In the case of a connecting flight, only the initial point of departure and the final destination shall be taken into consideration. Those distances shall be measured by the great circle route method. 
+6. Where the passenger has chosen to continue his or her journey pursuant to Article 8(1), first subparagraph, point (a), (b) or (c), and a further disruption occurs during rerouting, the passenger shall retain his or her right to receive any further compensation during rerouting to his or her initial point of departure or to his or her final destination. 
+7. The compensation shall be paid by electronic bank transfer or, if explicitly agreed by the passenger on a durable medium, by other means. 
+8. The burden of proof with regard to establishing when and how the passenger accepted the agreement concerning the form of payment of compensation set out in paragraph 7 shall rest with the operating air carrier. 
+9. Requests for compensation under this Article shall be submitted by the passenger within nine months of the actual date of departure indicated on the passenger’s ticket. Where a request is submitted by a third party on behalf of passengers, the operating air carrier may require evidence of a valid mandate to act. Operating air carriers shall immediately acknowledge receipt of the request on a durable medium. Within 30 calendar days of the receipt of the request, the operating air carrier shall either pay the compensation or provide the passenger with a justification for not paying the compensation in which case information on the handling of complaints under Article 15a must be provided. If, under the conditions set out in Article 6c(2), the operating air carrier invokes an extraordinary circumstance, it shall specify which extraordinary circumstance listed in the Annex it invokes and, if it invokes an event which is not on that list, it shall specify which event it invokes and the reasons why it should be considered an extraordinary circumstance. Whenever the operating air carrier invokes an extraordinary circumstance, it shall provide a clear and substantiated explanation, including a concise explanation on how the extraordinary circumstance invoked meets the conditions on direct causal link and all reasonable measures set out in Article 6c(2). 
+Where the operating air carrier does not pay the requested compensation, the passenger may submit a complaint in accordance with Article 15a.’ 
+ ; 
+(10) 
+Article 8 is replaced by the following: 
+‘Article 8 
+Right to reimbursement or rerouting 
+1. In the case of a disruption, the operating air carrier shall, without undue delay and under the conditions set out in Article 4, 5, 6 or 6b and in this Article, offer the passengers a choice between the following options, to be provided free of charge: 
+(a) 
+automatic reimbursement within seven calendar days from the passenger’s choice, by electronic bank transfer or, if explicitly agreed by the passenger on a durable medium, by other means, of the full price of the tickets and the intermediation fees, where applied, for the part or parts of the journey or journeys not made, and for the part or parts of the journey or journeys already made if the flight is no longer serving any purpose in relation to the passenger’s original travel plans, together with, where relevant, a return flight to the initial point of departure, at the earliest opportunity after the time of departure indicated on the passenger’s ticket or, in agreement with the passenger, before that time; 
+(b) 
+continuation of the passenger’s journey by rerouting the passenger, under comparable transport conditions, to his or her final destination at the earliest opportunity after the time of departure indicated on the passenger’s ticket or, in agreement with the passenger, before that time; or 
+(c) 
+rerouting the passenger, under comparable transport conditions, to his or her final destination at a later date at the passenger’s convenience, subject to the availability of seats. 
+Where the airport managing body activates its contingency plan in accordance with Article 10a, the deadline referred to in point (a) of the first subparagraph of this paragraph may be extended to 30 calendar days. 
+2. In order for the passenger to reach his or her destination as determined pursuant to paragraph 1, first subparagraph, point (b), at the earliest opportunity and with a total travel time as close as reasonably possible to the scheduled total travel time of the original flight, the operating air carrier shall, subject to availability, offer at least one of the following alternative options for the passenger’s consideration, and explicit agreement on a durable medium: 
+(a) 
+a flight or connecting flights, following the same route as set out in the air transport contract; 
+(b) 
+a different route between the same airport of departure and of arrival as stated in the air transport contract; 
+(c) 
+rerouting to or from an alternative airport to the airport stated in the air transport contract, in which case, the operating air carrier shall bear the cost of transferring the passenger between the airport stated in the air transport contract and the alternative airport; 
+(d) 
+the use of services operated by another air carrier; or 
+(e) 
+Article 3 
+This Regulation shall enter into force on the twentieth day following that of its publication in the Official Journal of the European Union . 
+It shall apply from 23 October 2027. 
+This Regulation shall be binding in its entirety and directly applicable in all Member States.

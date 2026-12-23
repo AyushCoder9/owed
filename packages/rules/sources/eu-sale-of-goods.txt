@@ -1,0 +1,54 @@
+Source: https://eur-lex.europa.eu/eli/dir/2019/771/oj
+Copied: 2026-12-23
+
+Article 10 
+Liability of the seller 
+1. The seller shall be liable to the consumer for any lack of conformity which exists at the time when the goods were delivered and which becomes apparent within two years of that time. Without prejudice to Article 7(3), this paragraph shall also apply to goods with digital elements. 
+2. In the case of goods with digital elements, where the sales contract provides for a continuous supply of the digital content or digital service over a period of time, the seller shall also be liable for any lack of conformity of the digital content or digital service that occurs or becomes apparent within two years of the time when the goods with digital elements were delivered. Where the contract provides for a continuous supply for more than two years, the seller shall be liable for any lack of conformity of the digital content or digital service that occurs or becomes apparent within the period of time during which the digital content or digital service is to be supplied under the sales contract. 
+3. Member States may maintain or introduce longer time limits than those referred to in paragraphs 1 and 2. 
+4. If, under national law, the remedies provided for in Article 13 are also subject to a limitation period, Member States shall ensure that such limitation period allows the consumer to exercise the remedies laid down in Article 13 for any lack of conformity for which the seller is liable pursuant to paragraphs 1 and 2 of this Article, and which becomes apparent within the period of time referred to in those paragraphs. 
+5. Notwithstanding paragraphs 1 and 2 of this Article, Member States may maintain or introduce only a limitation period for the remedies provided for in Article 13. Member States shall ensure that such limitation period allows the consumer to exercise the remedies laid down in Article 13 for any lack of conformity for which the seller is liable pursuant to paragraphs 1 and 2 of this Article, and which becomes apparent during the period of time referred to in those paragraphs. 
+6. Member States may provide that, in the case of second-hand goods, the seller and the consumer can agree to contractual terms or agreements with a shorter liability or limitation period than those referred to in paragraphs 1, 2 and 5, provided that such shorter periods shall not be less than one year. 
+Article 11 
+Burden of proof 
+1. Any lack of conformity which becomes apparent within one year of the time when the goods were delivered shall be presumed to have existed at the time when the goods were delivered, unless proved otherwise or unless this presumption is incompatible with the nature of the goods or with the nature of the lack of conformity. This paragraph shall also apply to goods with digital elements. 
+2. Instead of the one-year period laid down in paragraph 1, Member States may maintain or introduce a period of two years from the time when the goods were delivered. 
+3. In the case of goods with digital elements where the sales contract provides for the continuous supply of the digital content or digital service over a period of time, the burden of proof with regard to whether the digital content or digital service was in conformity within the period of time referred to in Article 10(2) shall be on the seller for a lack of conformity which becomes apparent within the period of time referred to in that Article. 
+Article 12 
+Obligation to notify 
+Member States may maintain or introduce provisions stipulating that, in order to benefit from the consumer's rights, the consumer has to inform the seller of a lack of conformity within a period of at least 2 months of the date on which the consumer detected such lack of conformity. 
+Article 13 
+Remedies for lack of conformity 
+1. In the event of a lack of conformity, the consumer shall be entitled to have the goods brought into conformity or to receive a proportionate reduction in the price, or to terminate the contract, under the conditions set out in this Article. 
+2. In order to have the goods brought into conformity, the consumer may choose between repair and replacement, unless the remedy chosen would be impossible or, compared to the other remedy, would impose costs on the seller that would be disproportionate, taking into account all circumstances, including: 
+(a) 
+the value the goods would have if there were no lack of conformity; 
+(b) 
+the significance of the lack of conformity; and 
+(c) 
+whether the alternative remedy could be provided without significant inconvenience to the consumer. 
+3. The seller may refuse to bring the goods into conformity if repair and replacement are impossible or would impose costs on the seller that would be disproportionate, taking into account all circumstances including those mentioned in points (a) and (b) of paragraph 2. 
+4. The consumer shall be entitled to either a proportionate reduction of the price in accordance with Article 15 or the termination of the sales contract in accordance with Article 16 in any of the following cases: 
+(a) 
+the seller has not completed repair or replacement or, where applicable, has not completed repair or replacement in accordance with Article 14(2) and (3), or the seller has refused to bring the goods into conformity in accordance with paragraph 3 of this Article; 
+(b) 
+a lack of conformity appears despite the seller having attempted to bring the goods into conformity; 
+(c) 
+the lack of conformity is of such a serious nature as to justify an immediate price reduction or termination of the sales contract; or 
+(d) 
+the seller has declared, or it is clear from the circumstances, that the seller will not bring the goods into conformity within a reasonable time, or without significant inconvenience for the consumer. 
+5. The consumer shall not be entitled to terminate the contract if the lack of conformity is only minor. The burden of proof with regard to whether the lack of conformity is minor shall be on the seller. 
+6. The consumer shall have the right to withhold payment of any outstanding part of the price or a part thereof until the seller has fulfilled the seller's obligations under this Directive. Member States may determine the conditions and modalities for the consumer to exercise the right to withhold the payment. 
+7. Member States may regulate whether and to what extent a contribution of the consumer to the lack of conformity affects the consumer's right to remedies. 
+Article 14 
+Repair or replacement of the goods 
+1. Repairs or replacements shall be carried out: 
+(a) 
+free of charge; 
+(b) 
+within a reasonable period of time from the moment the seller has been informed by the consumer about the lack of conformity; and 
+(c) 
+without any significant inconvenience to the consumer, taking into account the nature of the goods and the purpose for which the consumer required the goods. 
+2. Where the lack of conformity is to be remedied by repair or replacement of the goods, the consumer shall make the goods available to the seller. The seller shall take back the replaced goods at the seller's expense. 
+3. Where a repair requires the removal of goods that had been installed in a manner consistent with their nature and purpose before the lack of conformity became apparent, or where such goods are to be replaced, the obligation to repair or replace the goods shall include the removal of the non-conforming goods, and the installation of replacement goods or repaired goods, or bearing the costs of that removal and installation. 
+4. The consumer shall not be liable to pay for normal use made of the replaced goods during the period prior to their replacement.

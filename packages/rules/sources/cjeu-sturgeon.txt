@@ -1,0 +1,90 @@
+Source: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62007CJ0402
+Copied: 2026-12-23
+
+57 That said, passengers who are re-routed under Article 5(1)(c)(iii) of Regulation No 261/2004 are afforded the right to compensation
+ laid down in Article 7 of the regulation where the carrier fails to re-route them on a flight which departs no more than one
+ hour before the scheduled time of departure and reaches their final destination less than two hours after the scheduled time
+ of arrival. Those passengers thus acquire a right to compensation when they suffer a loss of time equal to or in excess of
+ three hours in relation to the duration originally planned by the air carrier. 
+ 58 If, by contrast, passengers whose flights are delayed did not acquire any right to compensation, they would be treated less
+ favourably even though, depending on the circumstances, they suffer a similar loss of time, of three hours or more, in the
+ course of their journey.
+ 59 There appears, however, to be no objective ground capable of justifying such a difference in treatment. 
+ 60 Given that the damage sustained by air passengers in cases of cancellation or long delay is comparable, passengers whose flights
+ are delayed and passengers whose flights are cancelled cannot be treated differently without the principle of equal treatment
+ being infringed. That is a fortiori the case in view of the aim sought by Regulation No 261/2004, which is to increase protection for all air passengers. 
+ 61 In those circumstances, the Court finds that passengers whose flights are delayed may rely on the right to compensation laid
+ down in Article 7 of Regulation No 261/2004 where they suffer, on account of such flights, a loss of time equal to or in excess
+ of three hours, that is to say when they reach their final destination three hours or more after the arrival time originally
+ scheduled by the air carrier. 
+ 62 That solution is, moreover, consistent with Recital 15 in the preamble to Regulation No 261/2004. As stated at paragraph 43
+ of this judgment, it must be held that the legislature, in that recital, also linked the notion of ‘long delay’ to the right
+ to compensation. That notion corresponds to a delay to which the legislature attaches certain legal consequences. As Article
+ 6 of the regulation already accepts such legal consequences in the case of certain flights which are delayed for two hours,
+ Recital 15 necessarily covers delays of three hours or more.
+ 63 It is important to point out that the compensation payable to a passenger under Article 7(1) of Regulation No 261/2004 may
+ be reduced by 50% if the conditions laid down in Article 7(2) of the regulation are met. Even though the latter provision
+ refers only to the case of re-routing of passengers, the Court finds that the reduction in the compensation provided for is
+ dependent solely on the delay to which passengers are subject, so that nothing precludes the application mutatis mutandis of that provision to compensation paid to passengers whose flights are delayed. It follows that the compensation payable
+ to a passenger whose flight is delayed, who reaches his final destination three hours or more after the arrival time originally
+ scheduled, may be reduced by 50%, in accordance with Article 7(2)(c) of Regulation No 261/2004, where the delay is – in the
+ case of a flight not falling under points (a) or (b) of Article 7(2) – less than four hours. 
+ 64 The conclusion set out in paragraph 61 of this judgment is not undermined by the fact that Article 6 of Regulation No 261/2004
+ provides for different forms of assistance under Articles 8 and 9 thereof for passengers whose flights are delayed. 
+ 65 As the Court has already stated, Regulation No 261/2004 provides for various forms of intervention in order to redress, in
+ a standardised and immediate manner, the different types of damage constituted by the inconvenience that delay in the carriage
+ of passengers by air causes (see, to that effect, IATA and ELFAA , paragraphs 43 and 45). 
+ 66 Those measures are autonomous in the sense that they address different aims and seek to make up for various types of damage
+ caused by such delay. 
+ 67 That said, it should be recalled that, with the adoption of Regulation No 261/2004, the legislature was also seeking to strike
+ a balance between the interests of air passengers and those of air carriers. Having laid down certain rights for those passengers,
+ it provided at the same time, in Recital 15 and Article 5(3) of the regulation, that air carriers are not obliged to pay compensation
+ if they can prove that the cancellation or long delay is caused by extraordinary circumstances which could not have been avoided
+ even if all reasonable measures had been taken, namely circumstances which are beyond the air carrier’s actual control. 
+ 68 Moreover, the discharge of obligations pursuant to Regulation No 261/2004 is without prejudice to air carriers’ rights to
+ seek compensation from any person who caused the delay, including third parties, as Article 13 of the regulation provides.
+ Such compensation may accordingly reduce or even remove the financial burden borne by carriers in consequence of those obligations.
+ Nor does it appear unreasonable for those obligations initially to be borne, subject to the abovementioned right to compensation,
+ by the air carriers with which the passengers concerned have a contract of carriage that entitles them to a flight that should
+ be neither cancelled nor delayed ( IATA and ELFAA , paragraph 90).
+ 69 In the light of the foregoing, the answer to the second part of the questions referred is that Articles 5, 6 and 7 of Regulation
+ No 261/2004 must be interpreted as meaning that passengers whose flights are delayed may be treated, for the purposes of the
+ application of the right to compensation, as passengers whose flights are cancelled and they may thus rely on the right to
+ compensation laid down in Article 7 of the regulation where they suffer, on account of a flight delay, a loss of time equal
+ to or in excess of three hours, that is, where they reach their final destination three hours or more after the arrival time
+ originally scheduled by the air carrier. Such a delay does not, however, entitle passengers to compensation if the air carrier
+ can prove that the long delay was caused by extraordinary circumstances which could not have been avoided even if all reasonable
+ measures had been taken, namely circumstances beyond the actual control of the air carrier.
+ The third question in Case C-432/07, concerning extraordinary circumstances resulting from a technical problem in an aircraft 
+ 70 The Court has already held that Article 5(3) of Regulation No 261/2004 must be interpreted as meaning that a technical problem
+ in an aircraft which leads to the cancellation of a flight is not covered by the concept of ‘extraordinary circumstances’
+ within the meaning of that provision, unless that problem stems from events which, by their nature or origin, are not inherent
+ in the normal exercise of the activity of the air carrier concerned and are beyond its actual control ( Wallentin-Hermann , paragraph 34). 
+ 71 The same conclusion applies when Article 5(3) of Regulation No 261/2004 is pleaded in the case of flight delay. 
+ 72 Thus, the answer to the third question in Case C‑432/07 is that Article 5(3) of Regulation No 261/2004 must be interpreted
+ as meaning that a technical problem in an aircraft which leads to the cancellation or delay of a flight is not covered by
+ the concept of ‘extraordinary circumstances’ within the meaning of that provision, unless that problem stems from events which,
+ by their nature or origin, are not inherent in the normal exercise of the activity of the air carrier concerned and are beyond
+ its actual control.
+ Costs 
+ 73 Since these proceedings are, for the parties to the main proceedings, a step in the action pending before the national court,
+ the decision on costs is a matter for that court. Costs incurred in submitting observations to the Court, other than the costs
+ of those parties, are not recoverable.
+On those grounds, the Court (Fourth Chamber) hereby rules: 
+1. Articles 2(l), 5 and 6 of Regulation (EC) No 261/2004 of the European Parliament and of the Council of 11 February 2004 establishing
+ common rules on compensation and assistance to passengers in the event of denied boarding and of cancellation or long delay
+ of flights, and repealing Regulation (EEC) No 295/91, must be interpreted as meaning that a flight which is delayed, irrespective
+ of the duration of the delay, even if it is long, cannot be regarded as cancelled where the flight is operated in accordance
+ with the air carrier’s original planning. 
+2. Articles 5, 6 and 7 of Regulation No 261/2004 must be interpreted as meaning that passengers whose flights are delayed may
+ be treated, for the purposes of the application of the right to compensation, as passengers whose flights are cancelled and
+ they may thus rely on the right to compensation laid down in Article 7 of the regulation where they suffer, on account of
+ a flight delay, a loss of time equal to or in excess of three hours, that is, where they reach their final destination three
+ hours or more after the arrival time originally scheduled by the air carrier. Such a delay does not, however, entitle passengers
+ to compensation if the air carrier can prove that the long delay was caused by extraordinary circumstances which could not
+ have been avoided even if all reasonable measures had been taken, namely circumstances beyond the actual control of the air
+ carrier. 
+3. Article 5(3) of Regulation No 261/2004 must be interpreted as meaning that a technical problem in an aircraft which leads
+ to the cancellation or delay of a flight is not covered by the concept of ‘extraordinary circumstances’ within the meaning
+ of that provision, unless that problem stems from events which, by their nature or origin, are not inherent in the normal
+ exercise of the activity of the air carrier concerned and are beyond its actual control.

@@ -26,3 +26,7 @@ ml/runs/
 # local tooling
 .DS_Store
 .vercel/
+
+# mutation testing
+.stryker-tmp/
+reports/

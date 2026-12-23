@@ -1,0 +1,8 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": ["src/engine.ts", "src/money.ts", "src/dates.ts"],
+  "reporters": ["clear-text"],
+  "clearTextReporter": { "allowColor": false, "logTests": false },
+  "thresholds": { "high": 90, "low": 85, "break": 85 }
+}
