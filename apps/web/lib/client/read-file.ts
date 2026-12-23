@@ -4,7 +4,7 @@ import type { OcrLine, OcrReply } from "./ocr.worker";
 export type ReadResult = { kind: Doc["kind"]; text: string; words?: Word[]; pages: Blob[] };
 export type Progress = (step: "loading" | "reading" | "listening") => void;
 export class CannotRead extends Error {
-  constructor(readonly why: "type" | "size" | "empty" | "locked" | "voice") {
+  constructor(readonly why: "type" | "size" | "empty" | "locked" | "voice" | "slow") {
     super(why);
   }
 }
@@ -36,6 +36,14 @@ function recognise(image: ImageData): Promise<OcrLine[]> {
     current = worker;
   return new Promise((ok, bad) => {
     jobs.set(id, { ok, bad });
+    // On a stalled connection the download never fails by itself. Give up in time to say so.
+    setTimeout(() => {
+      if (!jobs.has(id)) return;
+      current.terminate();
+      if (worker === current) worker = undefined;
+      jobs.delete(id);
+      bad(new CannotRead("slow"));
+    }, 90_000);
     current.postMessage({ id, image });
   });
 }

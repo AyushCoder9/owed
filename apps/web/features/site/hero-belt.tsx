@@ -22,9 +22,12 @@ export const useReducedMotion = () =>
 function canDraw(): boolean {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (nav.connection?.saveData) return false;
-  const gl = document.createElement("canvas").getContext("webgl2");
+  // The still belt is better than a slow one, so machines without a graphics chip keep it.
+  const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+  const info = gl?.getExtension("WEBGL_debug_renderer_info");
+  const chip = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
   gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  return gl !== null;
+  return gl !== null && !/swiftshader|llvmpipe|software|basic render/i.test(chip);
 }
 
 /** Real buttons on a drawn belt first. The 3D belt arrives later and moves the same buttons. */
@@ -63,12 +66,17 @@ export function HeroBelt({ samples, onPick }: { samples: Sample[]; onPick: (id: 
           visible={visible}
           still={still}
           onReady={() => setReady(true)}
+          onSlow={() => {
+            setLoad(false);
+            setReady(false);
+          }}
         />
       )}
       <ul className="belt-items">
-        {samples.map((s) => (
+        {samples.map((s, i) => (
           <li
             key={s.id}
+            style={{ "--i": i } as React.CSSProperties}
             ref={(el) => {
               if (el) labels.current.set(s.id, el);
             }}

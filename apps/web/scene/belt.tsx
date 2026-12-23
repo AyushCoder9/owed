@@ -282,6 +282,23 @@ function Riders({ samples, labels, onPick, hovered, still }: Props) {
   );
 }
 
+/** Watches the first second of drawing. Below about 20 frames a second, the still belt comes back. */
+function SpeedCheck({ onSlow }: { onSlow: () => void }) {
+  const seen = useRef({ frames: 0, time: 0, done: false });
+  useFrame((_, delta) => {
+    const s = seen.current;
+    if (s.done || document.hidden) return;
+    s.frames++;
+    // The first frames build the scene, so they are not counted.
+    if (s.frames > 10) s.time += delta;
+    if (s.frames === 50) {
+      s.done = true;
+      if (s.time / 40 > 0.05) onSlow();
+    }
+  });
+  return null;
+}
+
 function Camera() {
   const { camera, size, invalidate } = useThree();
   useLayoutEffect(() => {
@@ -296,7 +313,7 @@ function Camera() {
   return null;
 }
 
-export default function Belt(props: Props & { visible: boolean; onReady: () => void }) {
+export default function Belt(props: Props & { visible: boolean; onReady: () => void; onSlow: () => void }) {
   return (
     <Canvas
       shadows="percentage"
@@ -308,6 +325,7 @@ export default function Belt(props: Props & { visible: boolean; onReady: () => v
       aria-hidden="true"
     >
       <Camera />
+      <SpeedCheck onSlow={props.onSlow} />
       <hemisphereLight args={["#fff8e0", "#b98f00", 1.5]} />
       <directionalLight
         position={[-4, 9, 6]}

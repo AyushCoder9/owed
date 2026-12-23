@@ -28,6 +28,10 @@ const WHY = {
     "That PDF has a password. Save a copy without one and add that.",
     "इस PDF में पासवर्ड है। बिना पासवर्ड की प्रति जोड़ें।",
   ),
+  slow: tx(
+    "The reader is taking too long to download. Check your connection and try again, or paste the text.",
+    "रीडर डाउनलोड होने में बहुत समय ले रहा है। कनेक्शन जाँचें और फिर कोशिश करें, या टेक्स्ट चिपकाएँ।",
+  ),
   voice: tx("Voice notes aren't switched on yet. Type what happened instead.", "वॉइस नोट अभी चालू नहीं है। लिखकर बताएँ।"),
 };
 const STEP = {

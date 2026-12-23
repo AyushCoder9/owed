@@ -139,30 +139,27 @@
   .belt[data-ready="true"]::before {
     opacity: 0;
   }
+  /* Tags are placed by transform in both states, so nothing on the page shifts when the 3D belt arrives. */
   .belt-items {
     position: absolute;
-    inset: auto 0 4.2rem;
-    display: flex;
-    gap: 1rem;
-    padding-inline: var(--gut);
-    overflow-x: auto;
+    inset: 0;
+    overflow: auto hidden;
     scrollbar-width: none;
   }
   .belt-items li {
-    flex: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 15rem;
+    transform: translate(calc(var(--gut) + var(--i) * 16rem), calc(clamp(19rem, 46vh, 31rem) - 9rem));
+    transition: opacity 0.25s;
   }
   .belt[data-ready="true"] .belt-items {
-    inset: 0;
-    display: block;
-    padding: 0;
     overflow: visible;
     pointer-events: none;
   }
   .belt[data-ready="true"] .belt-items li {
-    position: absolute;
-    left: 0;
-    top: 0;
-    transition: opacity 0.25s;
+    width: auto;
     pointer-events: auto;
     will-change: transform;
   }
