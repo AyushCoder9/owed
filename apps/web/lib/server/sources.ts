@@ -4,15 +4,43 @@ import { schema } from "@owed/db";
 import { RULES } from "@owed/rules";
 import { app } from "./app";
 
+const NAMED: Record<string, string> = {
+  nbsp: " ",
+  amp: "&",
+  quot: '"',
+  apos: "'",
+  rsquo: "’",
+  lsquo: "‘",
+  ldquo: "“",
+  rdquo: "”",
+  ndash: "–",
+  mdash: "—",
+};
 const flat = (s: string) =>
   s
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;|&#160;/g, " ")
-    .replace(/&rsquo;|&#8217;/g, "’")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
+    .replace(/&#(x?)([0-9a-f]+);/gi, (_, hex: string, n: string) =>
+      String.fromCodePoint(Number.parseInt(n, hex ? 16 : 10)),
+    )
+    .replace(/&([a-z]+);/gi, (all, name: string) => NAMED[name.toLowerCase()] ?? all)
+    // Spacing differs between a page and a copy of it, and never changes the meaning.
+    .replace(/\s+/g, "")
     .toLowerCase();
+
+/** EUR-Lex turns robots away. The EU's Publications Office serves the same texts to programs. */
+const CELEX: [RegExp, string][] = [
+  [/62007CJ0402/, "62007CJ0402"],
+  [/reg\/2026\/2202/, "32026R2202"],
+  [/reg\/2004\/261/, "32004R0261"],
+  [/dir\/2011\/83/, "32011L0083"],
+  [/dir\/2019\/771/, "32019L0771"],
+  [/dir\/2011\/7\//, "32011L0007"],
+];
+const readAt = (url: string) => {
+  const celex = CELEX.find(([re]) => re.test(url))?.[1];
+  return celex ? `http://publications.europa.eu/resource/celex/${celex}` : url;
+};
 
 /** Every official page we rely on, with the quotes it must still contain. */
 export const SOURCES = [
@@ -35,9 +63,13 @@ export async function checkSources() {
       let status = "unreachable",
         hash: string | null = null;
       try {
-        const res = await fetch(url, {
+        const res = await fetch(readAt(url), {
           signal: AbortSignal.timeout(15_000),
-          headers: { "user-agent": "Mozilla/5.0 (compatible; rule-check)" },
+          headers: {
+            "user-agent": "Mozilla/5.0 (compatible; rule-check)",
+            accept: "application/xhtml+xml, text/html;q=0.9, */*;q=0.5",
+            "accept-language": "eng, en;q=0.9",
+          },
         });
         const type = res.headers.get("content-type") ?? "";
         if (res.status === 200 && type.includes("html")) {

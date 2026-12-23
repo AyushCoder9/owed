@@ -117,7 +117,7 @@ const refund = (id: string, agent: boolean, quote: string, payWithin: Rule["payW
   source: {
     publisher: "Directorate General of Civil Aviation, India",
     reference: "CAR Section 3, Series M, Part II, Revision 3",
-    url: "https://www.scconline.com/blog/post/2026/02/27/dgca-new-airline-ticket-refund-rules-2026/",
+    url: "https://avantiscdnprodstorage.blob.core.windows.net/legalupdatedocs/53146/DGCA-issued-the-Civil-Aviation-Requirements-Section-3-Air-Transport-Series-M-Part-II-related-to-the-Refund-of-Airline-Tickets-to-Passengers-of-Public-Transport-Undertakings-Ferbruary272026.pdf",
     quote,
     checkedOn: CHECKED,
     copy: "dgca-part2-2026.txt",
