@@ -22,8 +22,10 @@ export async function connect(url: string | undefined, dir?: string): Promise<{ 
       import("drizzle-orm/node-postgres"),
       import("pg").then((m) => m.default),
     ]);
+    // Checks the server certificate in full. Said outright, because the driver plans to loosen what "require" means.
+    const address = url.replace("sslmode=require", "sslmode=verify-full");
     const pool = new Pool({
-      connectionString: url,
+      connectionString: address,
       max: 5,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 10_000,

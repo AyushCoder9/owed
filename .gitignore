@@ -29,7 +29,7 @@ ml/runs/
 
 # mutation testing
 .stryker-tmp/
-reports/
+packages/core/reports/
 
 # local database
 .data/
