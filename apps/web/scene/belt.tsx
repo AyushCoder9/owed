@@ -282,19 +282,22 @@ function Riders({ samples, labels, onPick, hovered, still }: Props) {
   );
 }
 
-/** Watches the first second of drawing. Below about 20 frames a second, the still belt comes back. */
+const CHECK_FRAMES = 40;
+const CHECK_SECONDS = 2;
+/** Forty frames must fit in two seconds. A machine that can't do that gets the still belt back, without waiting for all forty. */
 function SpeedCheck({ onSlow }: { onSlow: () => void }) {
   const seen = useRef({ frames: 0, time: 0, done: false });
   useFrame((_, delta) => {
     const s = seen.current;
     if (s.done || document.hidden) return;
     s.frames++;
-    // The first frames build the scene, so they are not counted.
-    if (s.frames > 10) s.time += delta;
-    if (s.frames === 50) {
+    // The first frames build the scene, so they are not timed.
+    if (s.frames <= 3) return;
+    s.time += delta;
+    if (s.time > CHECK_SECONDS) {
       s.done = true;
-      if (s.time / 40 > 0.05) onSlow();
-    }
+      onSlow();
+    } else if (s.frames > CHECK_FRAMES) s.done = true;
   });
   return null;
 }
