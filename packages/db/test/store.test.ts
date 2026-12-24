@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   asUser,
+  BACKUP_EACH,
   connect,
   type Db,
   eraseUser,
@@ -199,6 +200,57 @@ describe("your data", () => {
   });
 });
 
+describe("page backup", () => {
+  const page = Buffer.from([0xff, 0xd8, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+  const raw = async () =>
+    (
+      (await db.execute(sql`select user_id, body from backups`)) as unknown as {
+        rows: { user_id: string; body: Uint8Array }[];
+      }
+    ).rows;
+  it("comes back as it went in, and is unreadable in between", async () => {
+    const a = await store("hal");
+    const { case: c } = await a.act(null, "1", filled, ctx());
+    expect(await a.saveBackup("d1", 0, c.id, page)).toBe(true);
+    expect(await a.loadBackup("d1", 0)).toEqual(page);
+    expect(await a.loadBackup("d1", 1)).toBeNull();
+    const [row] = await raw();
+    expect(Buffer.from(row!.body).includes(page.subarray(2, 10))).toBe(false);
+  });
+  it("can't be reached, or attached to someone else's case", async () => {
+    const hal = await store("hal"),
+      eve = await store("eve");
+    expect(await eve.loadBackup("d1", 0)).toBeNull();
+    await expect(eve.saveBackup("d9", 0, (await hal.list())[0]!.case.id, page)).rejects.toThrow(NotFound);
+  });
+  it("stops at one person's share", async () => {
+    const a = await store("ivy");
+    const { case: c } = await a.act(null, "1", filled, ctx());
+    const big = Buffer.alloc(BACKUP_EACH / 2 + 1, 1);
+    expect(await a.saveBackup("d1", 0, c.id, big)).toBe(true);
+    expect(await a.saveBackup("d1", 1, c.id, big)).toBe(false);
+  });
+  it("goes when the case goes, and when backup is turned off", async () => {
+    const a = await store("ivy");
+    await a.remove((await a.list())[0]!.case.id);
+    expect(await count("backups", "ivy")).toBe(0);
+    const hal = await store("hal");
+    await hal.dropBackups();
+    expect(await count("backups", "hal")).toBe(0);
+  });
+  it("follows a guest into their account", async () => {
+    const guest = await store("guest2"),
+      home = await store("home2");
+    const { case: c } = await guest.act(null, "1", filled, ctx());
+    await guest.saveSettings({ backup: true, country: "IN" });
+    await guest.saveBackup(c.docs[0]!.id, 0, c.id, page);
+    await guest.moveTo(home);
+    await eraseUser(db, "guest2");
+    expect(await home.loadBackup(c.docs[0]!.id, 0)).toEqual(page);
+    expect(await home.settings()).toMatchObject({ backup: true, country: "IN" });
+  });
+});
+
 it("limits requests, then lets them through again", async () => {
   expect([await takeToken(db, "k", 2, 60), await takeToken(db, "k", 2, 60), await takeToken(db, "k", 2, 60)]).toEqual([
     true,
@@ -207,5 +259,12 @@ it("limits requests, then lets them through again", async () => {
   ]);
   await db.execute(sql`update limits set resets_at = now() - interval '1 second'`);
   expect(await takeToken(db, "k", 2, 60)).toBe(true);
+});
+it("refuses a shortened or altered seal", () => {
+  const box = vault.open("ann", vault.newDataKey("ann")),
+    raw = Buffer.from(box.seal("secret"), "base64");
+  expect(() => box.unseal(raw.subarray(0, 20).toString("base64"))).toThrow();
+  raw[raw.length - 1]! ^= 1;
+  expect(() => box.unseal(raw.toString("base64"))).toThrow();
 });
 it("refuses a weak master key", () => expect(() => new Vault("c2hvcnQ=")).toThrow());

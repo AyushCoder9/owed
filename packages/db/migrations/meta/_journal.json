@@ -15,6 +15,20 @@
       "when": 1798014043042,
       "tag": "0001_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798118621720,
+      "tag": "0002_backup",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798119038879,
+      "tag": "0003_search",
+      "breakpoints": true
     }
   ]
 }

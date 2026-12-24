@@ -32,13 +32,14 @@ export async function connect(url: string | undefined, dir?: string): Promise<{ 
     });
     return { db: drizzle(pool, { schema }) as unknown as Db, close: () => pool.end() };
   }
-  const [{ drizzle }, { PGlite }, { migrate }] = await Promise.all([
+  const [{ drizzle }, { PGlite }, { migrate }, { vector }] = await Promise.all([
     import("drizzle-orm/pglite"),
     import("@electric-sql/pglite"),
     import("drizzle-orm/pglite/migrator"),
+    import("@electric-sql/pglite-pgvector"),
   ]);
   if (dir) mkdirSync(dir, { recursive: true });
-  const client = new PGlite(dir);
+  const client = new PGlite({ dataDir: dir, extensions: { vector } });
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS });
   return { db: db as unknown as Db, close: () => client.close() };
@@ -59,6 +60,10 @@ export class SecondClaim extends Error {
     super("A case for this event is already open");
   }
 }
+
+/** One person's share of picture backup, and the point where it closes for everyone. The free database holds 1 GB. */
+export const BACKUP_EACH = 25_000_000,
+  BACKUP_ALL = 400_000_000;
 
 export type Settings = typeof schema.settings.$inferSelect;
 export type SavedCase = { case: Case; version: number };
@@ -117,7 +122,9 @@ export class Store {
   }
   settings = () => this.run((tx) => this.load(tx));
   saveSettings = (
-    change: Partial<Pick<Settings, "lang" | "timeZone" | "notify" | "shareOutcomes">> & { modelKey?: string | null },
+    change: Partial<Pick<Settings, "lang" | "timeZone" | "notify" | "shareOutcomes" | "backup" | "country">> & {
+      modelKey?: string | null;
+    },
   ) =>
     this.run(async (tx) => {
       await this.load(tx);
@@ -226,6 +233,44 @@ export class Store {
       await this.log(tx, "delete-case");
     });
 
+  /** Keeps one page picture, encrypted. Returns false when this user or the whole service is at its limit. */
+  saveBackup = (docId: string, page: number, caseId: string, raw: Buffer): Promise<boolean> =>
+    this.run(async (tx) => {
+      const [own] = await tx
+        .select({ n: sql<number>`coalesce(sum(octet_length(${schema.backups.body})), 0)::int` })
+        .from(schema.backups);
+      const all = (await tx.execute(sql`select pg_total_relation_size('backups')::float8 as n`)) as unknown as {
+        rows: { n: number }[];
+      };
+      if ((own?.n ?? 0) + raw.length > BACKUP_EACH || (all.rows[0]?.n ?? 0) > BACKUP_ALL) return false;
+      const [mine] = await tx.select({ id: schema.cases.id }).from(schema.cases).where(eq(schema.cases.id, caseId));
+      if (!mine) throw new NotFound();
+      const body = (await this.key(tx)).sealBytes(raw, `${docId}:${page}`);
+      await tx.insert(schema.backups).values({ userId: this.userId, docId, page, caseId, body }).onConflictDoNothing();
+      return true;
+    });
+  loadBackup = (docId: string, page: number): Promise<Buffer | null> =>
+    this.run(async (tx) => {
+      const b = schema.backups;
+      const [row] = await tx
+        .select()
+        .from(b)
+        .where(and(eq(b.docId, docId), eq(b.page, page)));
+      return row ? (await this.key(tx)).unsealBytes(row.body, `${docId}:${page}`) : null;
+    });
+  backups = () =>
+    this.run((tx) =>
+      tx
+        .select({
+          docId: schema.backups.docId,
+          page: schema.backups.page,
+          bytes: sql<number>`octet_length(${schema.backups.body})::int`,
+        })
+        .from(schema.backups)
+        .orderBy(schema.backups.docId, schema.backups.page),
+    );
+  dropBackups = () => this.run((tx) => tx.delete(schema.backups));
+
   addInbound = (text: string) =>
     this.run(async (tx) => {
       await tx
@@ -283,6 +328,7 @@ export class Store {
       cases: cases.map((c) => c.case),
       inbox,
       invoices: await this.invoices(),
+      backedUpPages: await this.backups(),
       accessLog: log.map(({ action, detail, createdAt }) => ({ action, detail, at: createdAt })),
     };
   };
@@ -291,8 +337,17 @@ export class Store {
   async moveTo(target: Store) {
     for (const saved of (await this.list()).reverse()) {
       const c = saved.case;
-      await target.adopt(c, saved.version);
+      const id = await target.adopt(c, saved.version);
+      for (const doc of c.docs)
+        for (let page = 0; ; page++) {
+          const raw = await this.loadBackup(doc.id, page);
+          if (!raw) break;
+          await target.saveBackup(doc.id, page, id, raw);
+        }
     }
+    const { backup, country } = await this.settings();
+    if (backup || country)
+      await target.saveSettings({ ...(backup ? { backup } : {}), ...(country ? { country } : {}) });
   }
   private adopt = (c: Case, version: number) =>
     this.run(async (tx) => {
@@ -324,6 +379,7 @@ export class Store {
           })
           .onConflictDoNothing();
       }
+      return id;
     });
 }
 

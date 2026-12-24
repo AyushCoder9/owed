@@ -10,7 +10,7 @@ function seal(key: Buffer, plain: string | Buffer, bind: string): string {
 }
 function unseal(key: Buffer, sealed: string, bind: string): Buffer {
   const raw = Buffer.from(sealed, "base64");
-  const d = createDecipheriv("aes-256-gcm", key, raw.subarray(0, 12));
+  const d = createDecipheriv("aes-256-gcm", key, raw.subarray(0, 12), { authTagLength: 16 });
   d.setAAD(Buffer.from(bind));
   d.setAuthTag(raw.subarray(12, 28));
   return Buffer.concat([d.update(raw.subarray(28)), d.final()]);
@@ -27,6 +27,8 @@ export class Vault {
     const key = unseal(this.master, wrapped, `key:${userId}`);
     return {
       seal: (text: string) => seal(key, text, userId),
+      sealBytes: (raw: Buffer, name: string) => Buffer.from(seal(key, raw, `${userId}:${name}`), "base64"),
+      unsealBytes: (raw: Buffer, name: string) => unseal(key, raw.toString("base64"), `${userId}:${name}`),
       unseal: (text: string) => unseal(key, text, userId).toString("utf8"),
     };
   }

@@ -1,0 +1,176 @@
+/**
+ * Questions as people ask them, and words the right clause must contain.
+ * TUNING was used to improve the search. HELD was not, and it decides. The same person wrote both, so
+ * strangers will phrase things in ways neither list covers.
+ */
+export type Question = { q: string; place: "IN" | "EU" | "US" | "company"; on?: string; want: RegExp };
+export const TUNING: Question[] = [
+  {
+    q: "my flight got in more than three hours late, do they have to pay me",
+    place: "EU",
+    want: /three hours|compensation/i,
+  },
+  {
+    q: "the airline cancelled two days before I was due to fly",
+    place: "EU",
+    want: /informed of the cancellation|less than seven days|cancellation of a flight/i,
+  },
+  { q: "how much money for a long flight over 3500 km", place: "EU", want: /3\s?500 kilomet|EUR 600/i },
+  { q: "they would not let me on the plane because it was overbooked", place: "EU", want: /den(y|ied) boarding/i },
+  { q: "can they give me vouchers instead of cash", place: "EU", want: /voucher/i },
+  {
+    q: "do they need to feed us and put us in a hotel while we wait",
+    place: "EU",
+    want: /meals|hotel accommodation|refreshments/i,
+  },
+  { q: "the plane had a mechanical fault, is that an excuse", place: "EU", want: /technical problem|extraordinary/i },
+  { q: "I changed my mind about something I bought online", place: "EU", want: /withdraw/i },
+  { q: "how fast must a shop return my money after I cancel an online order", place: "EU", want: /reimburse|14 days/i },
+  {
+    q: "laptop broke after eight months, who has to prove it was faulty",
+    place: "EU",
+    want: /presumed|one year|two years/i,
+  },
+  {
+    q: "can I choose between a repair and a new one",
+    place: "EU",
+    want: /repair (or|and) replacement|choose between/i,
+  },
+  {
+    q: "client is paying my invoice late, can I charge interest",
+    place: "EU",
+    want: /interest for late payment|late payment/i,
+  },
+  { q: "fixed fee for chasing an unpaid bill", place: "EU", want: /EUR 40|recovery costs/i },
+  { q: "money left my account by UPI but my friend never got it", place: "IN", want: /beneficiary|UPI/i },
+  { q: "cash machine took the money but gave me no notes", place: "IN", want: /ATM|cash not dispensed/i },
+  { q: "does the bank have to pay me without me complaining", place: "IN", want: /suo moto|without waiting/i },
+  {
+    q: "someone used my card without my knowledge, how soon must I tell the bank",
+    place: "IN",
+    want: /three working days|unauthorised|reporting/i,
+  },
+  { q: "I gave away my PIN by mistake, am I liable", place: "IN", want: /negligence|credentials/i },
+  {
+    q: "bank has to put the disputed money back within how many days",
+    place: "IN",
+    want: /ten working days|10 working days|credit \(shadow/i,
+  },
+  { q: "airline cancelled and offered nothing, what do I get in India", place: "IN", want: /cancel/i },
+  { q: "flight in India delayed by six hours", place: "IN", want: /delay/i },
+  { q: "how long can an airline take to refund a ticket I paid for by card", place: "IN", want: /refund/i },
+  {
+    q: "seller will not take back a broken item I bought on a website",
+    place: "IN",
+    want: /defective|take back|refund/i,
+  },
+  {
+    q: "how quickly must an online shop answer my complaint",
+    place: "IN",
+    want: /forty-eight hours|one month|grievance/i,
+  },
+  { q: "website charges a fee if I cancel but they cancel freely", place: "IN", want: /cancellation charges/i },
+  {
+    q: "what counts as a big schedule change on a flight abroad",
+    place: "US",
+    want: /six hours|significant(ly)? (delay|change)/i,
+  },
+  { q: "airline must give the money back, not travel credit", place: "US", want: /refund|voucher/i },
+  {
+    q: "how many days for the refund to reach my credit card",
+    place: "US",
+    want: /7 business days|seven|20 calendar/i,
+  },
+  { q: "paid for a checked bag that came late", place: "US", want: /bag/i },
+  { q: "the shop never shipped what I ordered", place: "US", want: /ship/i },
+  { q: "store delayed delivery, can I cancel and get my money", place: "US", want: /cancel|option/i },
+  { q: "stolen debit card, how much can I lose", place: "US", want: /\$50|\$500|liability/i },
+  { q: "wrong charge on my credit card bill", place: "US", want: /billing error/i },
+  {
+    q: "how long does the card company have to look into my dispute",
+    place: "US",
+    want: /30 days|two complete billing cycles|90 days/i,
+  },
+  { q: "food arrived spilled, do I need a photo", place: "company", want: /proof/i },
+  { q: "restaurant says no refund", place: "company", want: /Restaurant Partner.{0,3} permission/i },
+  { q: "will the refund go back to my card or to credits", place: "company", want: /same manner/i },
+  {
+    q: "under the new 2027 rules when does the airline owe me for delay",
+    place: "EU",
+    on: "2027-12-01",
+    want: /three hours|compensation/i,
+  },
+  {
+    q: "lost money in a small online fraud, new compensation from 2027",
+    place: "IN",
+    on: "2027-02-01",
+    want: /compensation|small value|fraud/i,
+  },
+  {
+    q: "deadline to report a fraud payment in 2027",
+    place: "IN",
+    on: "2027-02-01",
+    want: /five calendar days|report/i,
+  },
+];
+
+export const HELD: Question[] = [
+  {
+    q: "we were diverted and reached home four hours behind schedule",
+    place: "EU",
+    want: /three hours|delay|compensation/i,
+  },
+  {
+    q: "airline moved my trip and told me the week before",
+    place: "EU",
+    want: /informed of the cancellation|two weeks/i,
+  },
+  { q: "gate agent said the aircraft was full and turned me away", place: "EU", want: /den(y|ied) boarding/i },
+  { q: "short hop of 900 km, what is it worth", place: "EU", want: /1\s?500 kilomet|EUR 250/i },
+  { q: "stuck overnight at the airport, who pays for the room", place: "EU", want: /hotel accommodation/i },
+  { q: "bad weather made us late, is the airline off the hook", place: "EU", want: /extraordinary circumstances/i },
+  { q: "send back shoes I ordered on the internet because I don't like them", place: "EU", want: /withdraw/i },
+  { q: "who pays the postage when I send something back", place: "EU", want: /cost of returning|bear/i },
+  { q: "washing machine died in the second year", place: "EU", want: /two years|lack of conformity/i },
+  {
+    q: "shop keeps failing to fix my phone, can I get my money back",
+    place: "EU",
+    want: /termination|price reduction|terminate/i,
+  },
+  { q: "customer owes my small company for months", place: "EU", want: /late payment|interest|creditor/i },
+  { q: "transfer failed and the bank kept my money for a week", place: "IN", want: /per day|₹\s?100/i },
+  { q: "card swipe declined at the shop but I was debited", place: "IN", want: /Point of Sale|PoS|merchant/i },
+  { q: "hacked bank account, I reported it the next day", place: "IN", want: /three working days|zero liability/i },
+  {
+    q: "waited a week before telling the bank about a strange withdrawal",
+    place: "IN",
+    want: /four to seven|seven working days|per transaction liability/i,
+  },
+  { q: "where do I complain if the bank ignores me about a failed payment", place: "IN", want: /Ombudsman/i },
+  { q: "airline overbooked and left me behind at Delhi", place: "IN", want: /denied boarding|boarding/i },
+  { q: "name spelled wrong on my ticket", place: "IN", want: /name/i },
+  { q: "do travel agents have to pay me back or the airline", place: "IN", want: /agent/i },
+  { q: "online store has no phone number for complaints", place: "IN", want: /grievance officer|customer care/i },
+  { q: "shop posted fake reviews of its own product", place: "IN", want: /review|consumer and post/i },
+  { q: "item is nothing like the photo on the site", place: "IN", want: /description|advertis|features/i },
+  {
+    q: "domestic flight left four hours late and I stayed home",
+    place: "US",
+    want: /three hours|significantly delayed/i,
+  },
+  { q: "they moved me to a different airport", place: "US", want: /different (origination|airport)|airport/i },
+  { q: "how long is an airline voucher good for", place: "US", want: /five years/i },
+  { q: "company says the parcel is delayed again", place: "US", want: /revised shipping date|delay/i },
+  {
+    q: "bank is still investigating money taken from my account",
+    place: "US",
+    want: /investigat|10 business days|provisional|45 days/i,
+  },
+  { q: "lost my wallet, told the bank two days later", place: "US", want: /two business days/i },
+  {
+    q: "charged for something that was never delivered on my credit card",
+    place: "US",
+    want: /not accepted|not delivered|billing error/i,
+  },
+  { q: "delivery came with the wrong dish", place: "company", want: /wrong order|proof/i },
+];

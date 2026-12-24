@@ -41,6 +41,9 @@ importers:
       '@owed/samples':
         specifier: workspace:*
         version: link:../../packages/samples
+      '@owed/search':
+        specifier: workspace:*
+        version: link:../../packages/search
       '@paddleocr/paddleocr-js':
         specifier: ^0.4.2
         version: 0.4.2
@@ -129,6 +132,9 @@ importers:
       '@axe-core/playwright':
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.66.1)
+      '@owed/core':
+        specifier: workspace:*
+        version: link:../packages/core
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
@@ -147,16 +153,28 @@ importers:
       '@owed/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@owed/db':
+        specifier: workspace:*
+        version: link:../packages/db
       '@owed/rules':
         specifier: workspace:*
         version: link:../packages/rules
       '@owed/samples':
         specifier: workspace:*
         version: link:../packages/samples
+      '@owed/search':
+        specifier: workspace:*
+        version: link:../packages/search
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.16
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -212,6 +230,9 @@ importers:
       '@electric-sql/pglite':
         specifier: ^0.6.4
         version: 0.6.4
+      '@electric-sql/pglite-pgvector':
+        specifier: ^0.2.0
+        version: 0.2.0(@electric-sql/pglite@0.6.4)
       '@owed/core':
         specifier: workspace:*
         version: link:../core
@@ -278,6 +299,34 @@ importers:
         specifier: workspace:*
         version: link:../rules
     devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  packages/search:
+    dependencies:
+      '@owed/core':
+        specifier: workspace:*
+        version: link:../core
+      '@owed/db':
+        specifier: workspace:*
+        version: link:../db
+      '@owed/rules':
+        specifier: workspace:*
+        version: link:../rules
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(@electric-sql/pglite@0.6.4)(@neondatabase/serverless@1.2.2)(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -654,6 +703,11 @@ packages:
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
+
+  '@electric-sql/pglite-pgvector@0.2.0':
+    resolution: {integrity: sha512-hxe3TALnZek72lDKIeCstM1PJ+/8Jv/rhRYwhO+P4hBJELJzBGqkbOipgZNxfGhEqu46uRHLl2dmVydl1xhLlQ==}
+    peerDependencies:
+      '@electric-sql/pglite': 0.6.4
 
   '@electric-sql/pglite@0.6.4':
     resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
@@ -3581,6 +3635,10 @@ snapshots:
   '@dimforge/rapier3d-compat@0.21.0': {}
 
   '@drizzle-team/brocli@0.10.2': {}
+
+  '@electric-sql/pglite-pgvector@0.2.0(@electric-sql/pglite@0.6.4)':
+    dependencies:
+      '@electric-sql/pglite': 0.6.4
 
   '@electric-sql/pglite@0.6.4': {}
 

@@ -1,6 +1,8 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  customType,
   date,
   index,
   integer,
@@ -9,6 +11,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  vector,
 } from "drizzle-orm/pg-core";
 
 const at = (name: string) => timestamp(name, { withTimezone: true });
@@ -115,6 +118,10 @@ export const settings = pgTable("settings", {
   timeZone: text("time_zone").notNull().default("UTC"),
   notify: boolean("notify").notNull().default(true),
   shareOutcomes: boolean("share_outcomes").notNull().default(false),
+  /** Off unless the user asks. Copies of page pictures are then kept, encrypted. */
+  backup: boolean("backup").notNull().default(false),
+  /** Answers "which country?" for them. A fact in the document always wins. */
+  country: text("country"),
   modelKey: text("model_key"),
   calendarToken: text("calendar_token").notNull().unique(),
   inboundToken: text("inbound_token").notNull().unique(),
@@ -175,6 +182,26 @@ export const pushTargets = pgTable(
   },
   (t) => [index("push_user").on(t.userId)],
 );
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+const bytes = customType<{ data: Buffer; driverData: Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (x) => Buffer.from(x),
+});
+/** Page pictures, for people who turn backup on. Rows go with the case, so deleting needs no second step. */
+export const backups = pgTable(
+  "backups",
+  {
+    userId: owner(),
+    docId: text("doc_id").notNull(),
+    page: integer("page").notNull(),
+    caseId: text("case_id")
+      .notNull()
+      .references(() => cases.id, { onDelete: "cascade" }),
+    body: bytes("body").notNull(),
+    createdAt: created(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.docId, t.page] }), index("backups_case").on(t.caseId)],
+);
 export const inbound = pgTable(
   "inbound",
   { id: text("id").primaryKey(), userId: owner(), body: text("body").notNull(), createdAt: created() },
@@ -221,6 +248,39 @@ export const modelCalls = pgTable(
   (t) => [index("model_calls_day").on(t.createdAt), index("model_calls_user").on(t.userId, t.createdAt)],
 );
 
+// Public. Copies of official texts and what connects them. No user data.
+export const clauses = pgTable(
+  "clauses",
+  {
+    id: text("id").primaryKey(),
+    copy: text("copy").notNull(),
+    place: text("place").notNull(),
+    from: date("in_force_from").notNull(),
+    to: date("in_force_to"),
+    publisher: text("publisher").notNull(),
+    title: text("title").notNull(),
+    spot: text("spot").notNull(),
+    url: text("url").notNull(),
+    topic: text("topic").notNull(),
+    text: text("text").notNull(),
+    meaning: vector("meaning", { dimensions: 256 }).notNull(),
+    words: tsvector("words").generatedAlwaysAs(sql`to_tsvector('english', topic || ' ' || text)`),
+  },
+  (t) => [index("clauses_words").using("gin", t.words)],
+);
+/** Links between companies, policies, rules, kinds of case and regulators. */
+export const edges = pgTable(
+  "edges",
+  {
+    from: text("from_node").notNull(),
+    kind: text("kind").notNull(),
+    to: text("to_node").notNull(),
+    label: text("label"),
+  },
+  (t) => [primaryKey({ columns: [t.from, t.kind, t.to] })],
+);
+export const indexState = pgTable("index_state", { id: text("id").primaryKey(), version: text("version").notNull() });
+
 // Shared. None of these can be traced back to a person.
 /** `person` is a one-way code that differs per company, so two rows can't be linked to one user. */
 export const outcomes = pgTable(
@@ -260,6 +320,7 @@ export const PRIVATE_TABLES = [
   "requests",
   "jobs",
   "push_targets",
+  "backups",
   "inbound",
   "invoices",
   "audit",

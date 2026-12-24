@@ -4,6 +4,8 @@ import { india } from "./in";
 import { promises } from "./promise";
 import { unitedStates } from "./us";
 
+export { COMPANIES, type Company } from "./companies";
+
 export const RULES: readonly Rule[] = [...india, ...europe, ...unitedStates, ...promises];
 export const ruleById = (id: string) => RULES.find((r) => r.id === id);
 
