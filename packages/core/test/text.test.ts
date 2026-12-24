@@ -1,6 +1,17 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { airportByCode, classify, findAirports, latestDay, locate, parseMoney, readFacts, redact, toIcs } from "../src";
+import {
+  airportByCode,
+  classify,
+  findAirports,
+  fixDigits,
+  latestDay,
+  locate,
+  parseMoney,
+  readFacts,
+  redact,
+  toIcs,
+} from "../src";
 
 describe("masking personal details", () => {
   it.each([
@@ -113,4 +124,27 @@ it("writes a calendar other apps can read", () => {
   expect(ics).toContain("SUMMARY:Reply due\\, Aurelle");
   expect(ics).toContain("DTSTAMP:20261220T090000Z");
   for (const line of ics.split("\r\n")) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+});
+
+describe("putting back digits a photo got wrong", () => {
+  it.each([
+    ["Total paid: €25o.00", "Total paid: €250.00"],
+    ["Total paid: €10o.0o", "Total paid: €100.00"],
+    ["Scheduled arrival og:14", "Scheduled arrival 09:14"],
+    ["due within 3o days", "due within 30 days"],
+    ["paid ₹1l,500", "paid ₹11,500"],
+  ])("%s", (seen, meant) => expect(fixDigits(seen)).toBe(meant));
+  it.each(["Food to go", "Flight LO 1", "good 2 go", "Order VC-302", "10 oz", "log:in", "2 of 3", "Lol 5"])(
+    "leaves %s alone",
+    (t) => expect(fixDigits(t)).toBe(t),
+  );
+  it("never changes the length, so highlights stay in place", () => {
+    const t = "€25o.00 og:14 3o l0o";
+    expect(fixDigits(t)).toHaveLength(t.length);
+  });
+  it("asks for an amount it can't read, and never takes half of it", () => {
+    const read = (doc: string) => readFacts(doc, "refund").facts.find((f) => f.key === "shop.price")?.value;
+    expect(read("Total paid: €25x.00")).toBeUndefined();
+    expect(read("Total paid: €250.00.")).toEqual({ minor: 25000, currency: "EUR" });
+  });
 });

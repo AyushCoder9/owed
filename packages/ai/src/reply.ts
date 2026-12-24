@@ -1,5 +1,16 @@
-import { type Case, formatMoney, type Money, parseMoney, provenRules, type Rule, type Text } from "@owed/core";
-import { POLICIES } from "@owed/rules";
+import {
+  type Case,
+  formatMoney,
+  guess,
+  locate,
+  type Money,
+  parseMoney,
+  provenRules,
+  type Rule,
+  type Text,
+  type TextModel,
+} from "@owed/core";
+import { POLICIES, type Policy } from "@owed/rules";
 import { quoteFor } from "./letter";
 
 export type ReplyLabel =
@@ -22,6 +33,8 @@ export type Flag = {
   /** The rule or stored policy it is checked against. */
   against: { quote: string; from: string; url: string } | null;
   say: Text;
+  /** Set when the trained model labelled this, not an exact rule. The screen says so. */
+  guessed?: true;
 };
 export type ReplyCheck = { overall: ReplyLabel | "unclear"; flags: Flag[] };
 
@@ -82,8 +95,24 @@ const SAY = {
   good: { en: "Keep this message. Mark it settled when the money arrives.", hi: "यह संदेश सँभालें। पैसा आने पर निपटा मानें।" },
 } satisfies Record<string, Text>;
 
-/** Labels a company's reply. Each label quotes their words, and the rule or policy when there is one. */
-export function checkReply(reply: string, c: Case, rules: readonly Rule[]): ReplyCheck {
+type Against = Flag["against"];
+const policyOf = (held: readonly Policy[], law: Against): Against =>
+  held[0] ? { quote: held[0].quote, from: `${held[0].company}, ${held[0].clause}`, url: held[0].url } : law;
+/** What to show and suggest for each label. */
+const EXPLAIN: Record<ReplyLabel, (law: Against, held: readonly Policy[]) => { say: Text; against: Against }> = {
+  accepted: () => ({ say: SAY.good, against: null }),
+  partial: (law) => ({ say: SAY.hold, against: law }),
+  "asks-info": () => ({ say: SAY.send, against: null }),
+  dodge: () => ({ say: SAY.date, against: null }),
+  contradicts: (law) => ({ say: SAY.rule, against: law }),
+  invented: (law, held) => ({ say: SAY.ask, against: policyOf(held, law) }),
+  "unproven-payment": () => ({ say: SAY.pay, against: null }),
+};
+/**
+ * Labels a company's reply. Each label quotes their words, and the rule or policy when there is one.
+ * Exact rules go first. A trained model, when given, reads the sentences they don't recognise.
+ */
+export function checkReply(reply: string, c: Case, rules: readonly Rule[], model?: TextModel): ReplyCheck {
   const lead = provenRules(c, rules)[0],
     lead261 = lead?.id.startsWith("eu.261") ?? false;
   const law = lead
@@ -111,12 +140,7 @@ export function checkReply(reply: string, c: Case, rules: readonly Rule[]): Repl
         (p) => (p.quote.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => words.has(w)).length >= 4,
       );
       if (match) add("contradicts", SAY.rule, law);
-      else
-        add(
-          "invented",
-          SAY.ask,
-          held[0] ? { quote: held[0].quote, from: `${held[0].company}, ${held[0].clause}`, url: held[0].url } : law,
-        );
+      else add("invented", SAY.ask, policyOf(held, law));
     } else if (c.type === "flight" && lead261 && SAYS.technical.test(t)) add("contradicts", SAY.rule, TECHNICAL);
     else if (SAYS.denies.test(t)) add("contradicts", SAY.rule, law);
     else if (SAYS.offersLess.test(t) || (less && !SAYS.negative.test(t))) add("partial", SAY.hold, law);
@@ -127,21 +151,43 @@ export function checkReply(reply: string, c: Case, rules: readonly Rule[]): Repl
     else if (SAYS.negative.test(t) && SAYS.money.test(t)) add("contradicts", SAY.rule, law);
     else if (SAYS.sendsAway.test(t) || SAYS.stalls.test(t)) add("dodge", SAY.date);
   }
-  // Polite words with no yes, no or question in them are an answer too: they avoided the claim.
-  if (flags.length === 0 && reply.trim().length > 25) {
+  const settled = flags.some((f) => f.label !== "dodge");
+  if (model && !settled) {
+    const read = sentences(reply)
+      .map((s) => ({ ...s, start: s.start + s.text.length - s.text.trimStart().length, quote: s.text.trim() }))
+      .filter((s) => s.quote.split(/\s+/).length > 2 && !flags.some((f) => f.start === s.start))
+      .map((s) => ({ ...s, ...guess(model, s.quote) }));
+    for (const s of read) {
+      const label = s.label as ReplyLabel;
+      if (label !== "dodge" && s.sure >= model.limit)
+        flags.push({ ...EXPLAIN[label](law, held), label, start: s.start, end: s.end, quote: s.quote, guessed: true });
+    }
+    // With nothing better in the whole message, polite words that avoid the claim are the answer.
+    const [polite] = read.filter((s) => s.label === "dodge").sort((a, b) => b.sure - a.sure);
+    if (flags.length === 0 && polite && polite.sure >= model.limit)
+      flags.push({
+        ...EXPLAIN.dodge(law, held),
+        label: "dodge",
+        start: polite.start,
+        end: polite.end,
+        quote: polite.quote,
+        guessed: true,
+      });
+  } else if (flags.length === 0 && reply.trim().length > 25) {
+    // Without the model, a message with no yes, no or question in it counts as avoiding the claim.
     const longest = sentences(reply).sort((a, b) => b.text.length - a.text.length)[0];
     if (longest) {
       const lead = longest.text.length - longest.text.trimStart().length;
       flags.push({
+        ...EXPLAIN.dodge(law, held),
         label: "dodge",
         start: longest.start + lead,
         end: longest.end,
         quote: longest.text.trim(),
-        against: null,
-        say: SAY.date,
       });
     }
   }
+  flags.sort((a, b) => a.start - b.start);
   const order: ReplyLabel[] = [
     "invented",
     "contradicts",
@@ -152,6 +198,25 @@ export function checkReply(reply: string, c: Case, rules: readonly Rule[]): Repl
     "dodge",
   ];
   return { overall: order.find((l) => flags.some((f) => f.label === l)) ?? "unclear", flags };
+}
+
+/** Builds a check from one labelled quote, for replies that a larger model had to read. The quote must be theirs. */
+export function flagFrom(
+  reply: string,
+  label: ReplyLabel,
+  quote: string,
+  c: Case,
+  rules: readonly Rule[],
+): Flag | null {
+  const at = locate(reply, quote);
+  if (!at) return null;
+  const lead = provenRules(c, rules)[0];
+  const law = lead
+    ? { quote: quoteFor(lead, c), from: `${lead.source.publisher}, ${lead.source.reference}`, url: lead.source.url }
+    : null;
+  const company = String(c.facts.company?.value ?? "").toLowerCase();
+  const held = POLICIES.filter((p) => p.company.toLowerCase() === company);
+  return { ...EXPLAIN[label](law, held), label, ...at, quote: reply.slice(at.start, at.end), guessed: true };
 }
 
 /** A follow-up that answers the reply point by point, from the same checked sources. */

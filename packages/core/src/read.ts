@@ -1,6 +1,7 @@
 import { airportByCode } from "./airports";
 import { type Day, parseDay } from "./dates";
 import type { CaseType, FactKey, Value } from "./facts";
+import { guess, type TextModel } from "./model";
 import { parseMoney } from "./money";
 
 export type Found = { key: FactKey; value: Value; start: number; end: number };
@@ -83,8 +84,8 @@ const HINTS: Record<CaseType, [RegExp, number][]> = {
   ],
 };
 
-/** A small keyword scorer. Kept as the baseline the trained classifier has to beat. */
-export function classify(text: string): { type: CaseType | null; confidence: number } {
+/** Counts telling words. Bills and bank messages use fixed phrases, so this settles most documents. */
+export function byWords(text: string): { type: CaseType | null; confidence: number } {
   const scores = (Object.keys(HINTS) as CaseType[])
     .map((type) => ({
       type,
@@ -96,7 +97,28 @@ export function classify(text: string): { type: CaseType | null; confidence: num
   return { type: first.type, confidence: Math.min(0.99, (first.score - (second?.score ?? 0) * 0.5) / first.score) };
 }
 
-const MONEY = String.raw`(?:₹|Rs\.?|INR|€|EUR|£|GBP|\$|USD)\s?\d[\d,.]*\d|(?:₹|Rs\.?|€|£|\$)\s?\d|\d[\d,.]*\s?(?:€|EUR|USD|INR|GBP)`;
+/** Telling words first. A trained model, when given, reads what they miss, such as a message in someone's own words. */
+export function classify(text: string, model?: TextModel): { type: CaseType | null; confidence: number } {
+  const known = byWords(text);
+  if (known.type || !model || !text.trim()) return known;
+  const { label, sure } = guess(model, text);
+  return sure >= model.limit ? { type: label as CaseType, confidence: sure } : known;
+}
+
+/**
+ * Photos often turn a nought into the letter o, or a nine into g in a time. This puts such digits back.
+ * It changes only a character that sits inside a number, and never the length, so word positions still fit.
+ */
+export const fixDigits = (text: string): string =>
+  text
+    .replace(/(?<![\p{L}\d])[\dogOl]{1,2}[:.][\dogOl]{2}(?![\p{L}\d])/gu, (t) =>
+      /\d/.test(t) ? t.replace(/[oO]/g, "0").replace(/g/g, "9").replace(/l/g, "1") : t,
+    )
+    .replace(/(?<![\p{L}\d])[\doO][\doO.,]*(?![\p{L}\d])/gu, (t) => (/\d/.test(t) ? t.replace(/[oO]/g, "0") : t))
+    .replace(/(?<=\d[.,]?)[lI](?=[.,]?\d)/g, "1");
+
+// A number that runs into a letter was misread. Better to ask than to take the half that was legible.
+const MONEY = String.raw`(?:₹|Rs\.?|INR|€|EUR|£|GBP|\$|USD)\s?\d(?:[\d,.]*\d)?(?![\dA-Za-z]|[.,]\d)|\d[\d,.]*\s?(?:€|EUR|USD|INR|GBP)`;
 const DATE = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)?[\s\-/.]+[A-Za-z]{3,9}\.?[\s,\-/.]+'?\d{2,4}|[A-Za-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}`;
 const TIME = String.raw`\d{1,2}:\d{2}(?:\s?[ap]m)?`;
 
@@ -283,9 +305,9 @@ const COMPANIES =
   /\b(Zomato|Swiggy|Blinkit|Zepto|Instamart|Amazon|Flipkart|Myntra|Meesho|Ajio|Nykaa|Croma|HDFC Bank|ICICI Bank|SBI|State Bank of India|Axis Bank|Kotak|Paytm|PhonePe|Google Pay|PayPal|eBay|Zalando|Walmart|Target|Best Buy|DoorDash|Uber Eats|Deliveroo)\b/;
 
 /** Reads facts with plain patterns. Every fact carries the position it came from. */
-export function readFacts(text: string, hint?: CaseType | null): Reading {
-  const guess = classify(text);
-  const type = hint ?? guess.type;
+export function readFacts(text: string, hint?: CaseType | null, model?: TextModel): Reading {
+  const kind = classify(text, model);
+  const type = hint ?? kind.type;
   const monthFirst = /\$|USD/.test(text) && !/₹|€/.test(text);
   const r = new Reader(text, monthFirst);
   if (type === "flight") readFlight(r, text);
@@ -309,7 +331,7 @@ export function readFacts(text: string, hint?: CaseType | null): Reading {
   if (type && type !== "flight" && /₹|\bINR\b|\bRs\b/.test(text)) r.match("place", /₹|\bINR\b|\bRs\b/, () => "IN");
   if (type && type !== "flight" && /€|\bEUR\b/.test(text)) r.match("place", /€|\bEUR\b/, () => "EU");
   if (type && type !== "flight" && /\$|\bUSD\b/.test(text)) r.match("place", /\$|\bUSD\b/, () => "US");
-  return { type, confidence: hint ? 1 : guess.confidence, facts: r.facts };
+  return { type, confidence: hint ? 1 : kind.confidence, facts: r.facts };
 }
 
 /** Finds an exact quote in the text. This is how a model's answer earns the right to be a fact. */

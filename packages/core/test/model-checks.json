@@ -1,0 +1,116 @@
+[
+  [
+    {
+      "text": "We were supposed to reach Rome at noon and got there at five.",
+      "label": "flight",
+      "sure": 0.6385
+    },
+    {
+      "text": "flight ka time badal diya aur bataya bhi nahi",
+      "label": "flight",
+      "sure": 0.5922
+    },
+    {
+      "text": "Rs 5000 debited, status failed, UTR 4478120",
+      "label": "payment",
+      "sure": 0.8827
+    },
+    {
+      "text": "What is this $12.99 from DIGI-SVC on my card?",
+      "label": "charge",
+      "sure": 0.6405
+    },
+    {
+      "text": "kisi ne mere account se 15000 nikal liye",
+      "label": "charge",
+      "sure": 0.495
+    },
+    {
+      "text": "flipkart bola 7 din me paisa aayega, 20 din ho gaye",
+      "label": "charge",
+      "sure": 0.2206
+    },
+    {
+      "text": "Paid for three rolls, found one",
+      "label": "invoice",
+      "sure": 0.2317
+    },
+    {
+      "text": "Bag was open and the chicken was gone",
+      "label": "order",
+      "sure": 0.4669
+    },
+    {
+      "text": "AC chalta hai par thanda nahi karta, 4 mahine purana",
+      "label": "product",
+      "sure": 0.2563
+    },
+    {
+      "text": "I gave up the room in March and he is still sitting on my 40,000",
+      "label": "invoice",
+      "sure": 0.1992
+    },
+    {
+      "text": "Left the studio cleaner than I found it and lost £900",
+      "label": "order",
+      "sure": 0.202
+    },
+    {
+      "text": "video edit karke diya, client ab reply nahi karta",
+      "label": "invoice",
+      "sure": 0.5297
+    }
+  ],
+  [
+    {
+      "text": "Having looked at this again, the mistake was ours. Expect the money by the 14th.",
+      "label": "unproven-payment",
+      "sure": 0.52
+    },
+    {
+      "text": "Good to hear from you. The full compensation is on its way to you this week.",
+      "label": "accepted",
+      "sure": 0.6672
+    },
+    {
+      "text": "How about lounge access on your next journey instead?",
+      "label": "partial",
+      "sure": 0.6275
+    },
+    {
+      "text": "Can you forward the message you got from the gate?",
+      "label": "asks-info",
+      "sure": 0.6878
+    },
+    {
+      "text": "Thanks for flying with us. We value every customer.",
+      "label": "dodge",
+      "sure": 0.6277
+    },
+    {
+      "text": "Your ticket number is 88213. This mailbox is not monitored.",
+      "label": "asks-info",
+      "sure": 0.3116
+    },
+    {
+      "text": "As your fare was a discounted one, the regulation doesn't cover you.",
+      "label": "contradicts",
+      "sure": 0.6234
+    },
+    {
+      "text": "Only gold members are covered under the scheme we operate.",
+      "label": "invented",
+      "sure": 0.5577
+    },
+    {
+      "text": "That was sorted out last month, and the money is with you.",
+      "label": "unproven-payment",
+      "sure": 0.7467
+    },
+    {
+      "text": "We've done our part and the funds are in your account.",
+      "label": "unproven-payment",
+      "sure": 0.3812
+    }
+  ]
+]

@@ -1,5 +1,5 @@
 {
-  "on": "2026-12-23",
+  "on": "2026-12-24",
   "partA": {
     "cases": 240,
     "valid": 138,
@@ -13,9 +13,10 @@
     "typeRight": 230
   },
   "partB": {
-    "tuning": {
-      "replies": 70,
-      "right": 68,
+    "known": {
+      "replies": 140,
+      "right": 138,
+      "unsure": 0,
       "labels": {
         "accepted": {
           "recall": 1,
@@ -26,12 +27,12 @@
           "precision": 1
         },
         "asks-info": {
-          "recall": 0.9,
+          "recall": 1,
           "precision": 1
         },
         "dodge": {
           "recall": 0.9,
-          "precision": 0.9
+          "precision": 1
         },
         "contradicts": {
           "recall": 1,
@@ -48,35 +49,71 @@
       }
     },
     "held": {
-      "replies": 70,
-      "right": 67,
+      "replies": 56,
+      "right": 36,
+      "unsure": 16,
       "labels": {
         "accepted": {
-          "recall": 0.9,
-          "precision": 0.9
+          "recall": 0.75,
+          "precision": 1
         },
         "partial": {
-          "recall": 1,
+          "recall": 0.625,
           "precision": 1
         },
         "asks-info": {
-          "recall": 0.9,
-          "precision": 1
+          "recall": 0.5,
+          "precision": 0.8
         },
         "dodge": {
-          "recall": 0.9,
-          "precision": 0.8181818181818182
-        },
-        "contradicts": {
-          "recall": 1,
+          "recall": 0.375,
           "precision": 1
         },
+        "contradicts": {
+          "recall": 0.875,
+          "precision": 0.7
+        },
         "invented": {
-          "recall": 1,
+          "recall": 0.75,
           "precision": 1
         },
         "unproven-payment": {
+          "recall": 0.625,
+          "precision": 1
+        }
+      }
+    },
+    "heldRulesOnly": {
+      "replies": 56,
+      "right": 18,
+      "unsure": 0,
+      "labels": {
+        "accepted": {
+          "recall": 0.375,
+          "precision": 1
+        },
+        "partial": {
+          "recall": 0.5,
+          "precision": 1
+        },
+        "asks-info": {
+          "recall": 0,
+          "precision": 1
+        },
+        "dodge": {
           "recall": 1,
+          "precision": 0.18181818181818182
+        },
+        "contradicts": {
+          "recall": 0.25,
+          "precision": 0.5
+        },
+        "invented": {
+          "recall": 0,
+          "precision": 1
+        },
+        "unproven-payment": {
+          "recall": 0.125,
           "precision": 1
         }
       }
@@ -95,22 +132,113 @@
       "false-payment": 1
     }
   },
+  "partD": {
+    "messages": 72,
+    "right": 23,
+    "wrong": 2,
+    "rightByWords": 7
+  },
   "failures": [],
   "missed": [
     {
-      "text": "The full refund will be issued by the end of the week.",
+      "text": "Having looked at this again, the mistake was ours. Expect the money by the 14th.",
       "label": "accepted",
-      "got": "dodge"
+      "got": "unclear"
     },
     {
-      "text": "Share the tracking number and we will check with the courier.",
+      "text": "Your complaint is upheld and payment has been authorised for Tuesday.",
+      "label": "accepted",
+      "got": "unclear"
+    },
+    {
+      "text": "We could refund the seat fee and nothing beyond that.",
+      "label": "partial",
+      "got": "contradicts"
+    },
+    {
+      "text": "We'd be willing to split the difference with you.",
+      "label": "partial",
+      "got": "unclear"
+    },
+    {
+      "text": "I can approve €60 for the meals you bought, though not the rest.",
+      "label": "partial",
+      "got": "contradicts"
+    },
+    {
+      "text": "Before I can go further I'd like to see the baggage tag.",
       "label": "asks-info",
-      "got": "dodge"
+      "got": "unclear"
     },
     {
-      "text": "A specialist will contact you shortly.",
+      "text": "Do you still have the paper ticket? A picture of it will do.",
+      "label": "asks-info",
+      "got": "unclear"
+    },
+    {
+      "text": "We'd like a signed form from every passenger over 16.",
+      "label": "asks-info",
+      "got": "unclear"
+    },
+    {
+      "text": "Remind me what time you finally got off the aircraft?",
+      "label": "asks-info",
+      "got": "unclear"
+    },
+    {
+      "text": "I've made a note on your file for the appropriate colleagues.",
       "label": "dodge",
-      "got": "accepted"
+      "got": "unclear"
+    },
+    {
+      "text": "This isn't something our desk deals with.",
+      "label": "dodge",
+      "got": "unclear"
+    },
+    {
+      "text": "You may wish to try the airport operator.",
+      "label": "dodge",
+      "got": "unclear"
+    },
+    {
+      "text": "Your ticket number is 88213. This mailbox is not monitored.",
+      "label": "dodge",
+      "got": "asks-info"
+    },
+    {
+      "text": "We hope this won't stop you from choosing us in future.",
+      "label": "dodge",
+      "got": "unclear"
+    },
+    {
+      "text": "You bought through an agent, so we have no obligation towards you.",
+      "label": "contradicts",
+      "got": "unclear"
+    },
+    {
+      "text": "Internal procedure 7B says delays are measured from take-off, not arrival.",
+      "label": "invented",
+      "got": "unclear"
+    },
+    {
+      "text": "The compensation programme closed on 30 November and can't be reopened.",
+      "label": "invented",
+      "got": "contradicts"
+    },
+    {
+      "text": "You've had your refund, so I'm closing this.",
+      "label": "unproven-payment",
+      "got": "unclear"
+    },
+    {
+      "text": "I can see €400 leaving our side on Monday.",
+      "label": "unproven-payment",
+      "got": "unclear"
+    },
+    {
+      "text": "We've done our part and the funds are in your account.",
+      "label": "unproven-payment",
+      "got": "unclear"
     }
   ]
 }

@@ -1,0 +1,73 @@
+{
+  "note": "Written after the reply checker was finished, in longer and messier wording. Never used for tuning. Invented companies.",
+  "accepted": [
+    "Having looked at this again, the mistake was ours. Expect the money by the 14th.",
+    "Fine. We'll put €400 into your account before the weekend.",
+    "I've signed off your refund this afternoon, and finance will release it tonight.",
+    "No argument from us. You'll have the whole sum shortly after New Year.",
+    "Your complaint is upheld and payment has been authorised for Tuesday.",
+    "We'll make this right by returning everything you paid.",
+    "Good to hear from you. The full compensation is on its way to you this week.",
+    "We see that the three-hour limit was passed, so we'll be paying the €400."
+  ],
+  "partial": [
+    "The most I'm able to do is 20,000 miles on your account.",
+    "Would you settle for €150 and we call it a day?",
+    "We could refund the seat fee and nothing beyond that.",
+    "Please enjoy 30% off your next trip with our compliments.",
+    "How about lounge access on your next journey instead?",
+    "We'd be willing to split the difference with you.",
+    "I can approve €60 for the meals you bought, though not the rest.",
+    "Take a €200 travel credit, valid for twelve months."
+  ],
+  "asks-info": [
+    "Which card did you use when you booked?",
+    "Before I can go further I'd like to see the baggage tag.",
+    "Can you forward the message you got from the gate?",
+    "Send the IBAN and the name on the account and I'll pass it along.",
+    "There's no booking under that name. What was the reference?",
+    "Do you still have the paper ticket? A picture of it will do.",
+    "We'd like a signed form from every passenger over 16.",
+    "Remind me what time you finally got off the aircraft?"
+  ],
+  "dodge": [
+    "Thanks for flying with us. We value every customer.",
+    "I've made a note on your file for the appropriate colleagues.",
+    "This isn't something our desk deals with.",
+    "You may wish to try the airport operator.",
+    "Someone from the regional office should be in touch at some point.",
+    "We take punctuality very seriously and are always striving to improve.",
+    "Your ticket number is 88213. This mailbox is not monitored.",
+    "We hope this won't stop you from choosing us in future."
+  ],
+  "contradicts": [
+    "Three hours isn't long enough for anything to be payable.",
+    "A broken sensor couldn't have been foreseen, so we owe nothing.",
+    "Since you got to Paris in the end, there's no case for compensation.",
+    "Compensation is for cancelled services, and yours was merely late.",
+    "As your fare was a discounted one, the regulation doesn't cover you.",
+    "The aircraft had a hydraulic fault, which releases us from any payment.",
+    "Refunds of this type are not something airlines have to provide.",
+    "You bought through an agent, so we have no obligation towards you."
+  ],
+  "invented": [
+    "Rule 14 of our passenger charter bars claims made after seven days.",
+    "Head office requires complaints to be posted by registered letter within 48 hours.",
+    "Only gold members are covered under the scheme we operate.",
+    "Our conditions exclude any flight that departs before 6 am.",
+    "Internal procedure 7B says delays are measured from take-off, not arrival.",
+    "The compensation programme closed on 30 November and can't be reopened.",
+    "It's standard practice that only the person who paid with a credit card can claim.",
+    "Per the fare rules, claims below €500 aren't processed."
+  ],
+  "unproven-payment": [
+    "That was sorted out last month, and the money is with you.",
+    "Finance tells me the transfer cleared on the 2nd.",
+    "You've had your refund, so I'm closing this.",
+    "I can see €400 leaving our side on Monday.",
+    "It's all settled at our end. Do check with your bank.",
+    "The cheque was cashed on 5 December according to our system.",
+    "We've done our part and the funds are in your account.",
+    "This claim was paid out in full on the 9th."
+  ]
+}

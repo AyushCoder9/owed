@@ -1,0 +1,91 @@
+{
+  "note": "Short messages used only to score the case type step. Written by hand after the training set, and never trained or tuned on. Invented.",
+  "flight": [
+    "We were supposed to reach Rome at noon and got there at five.",
+    "Air India scrapped the evening service to Delhi and put me on nothing",
+    "Gate staff told six of us there were no seats left",
+    "Took off two and a half hours behind time because of a hydraulic leak",
+    "मेरा जहाज़ सुबह के बजाय रात को उड़ा",
+    "airline rescheduled my trip twice in one week",
+    "flight ka time badal diya aur bataya bhi nahi",
+    "Turned back halfway over the sea and we slept at the terminal",
+    "They changed the plane to a smaller one and left me behind"
+  ],
+  "payment": [
+    "Paid the electricity bill, app says unsuccessful, account is lighter by 1,840",
+    "bhim app se bheja, dost ko mila nahi",
+    "The machine in the wall swallowed my request and gave no notes",
+    "Rs 5000 debited, status failed, UTR 4478120",
+    "Transfer to my mum has been in limbo since last Friday",
+    "टिकट बुक नहीं हुआ लेकिन पैसे चले गए बैंक से",
+    "Tapped at the metro, red light, still debited",
+    "IMPS to supplier rejected but my money hasn't come back",
+    "bank says reversal initiated 9 days ago"
+  ],
+  "charge": [
+    "What is this $12.99 from DIGI-SVC on my card?",
+    "Somebody in Brazil is spending my savings",
+    "The restaurant put the tip through twice",
+    "Free trial turned into a yearly fee I didn't okay",
+    "मेरे कार्ड से बिना पूछे पैसे काटे गए",
+    "I reported my card lost at 4 and it was used at 6",
+    "kisi ne mere account se 15000 nikal liye",
+    "Parking app billed me for a car I don't own",
+    "Never been to this shop and it's on my bill"
+  ],
+  "refund": [
+    "Posted the boots back on the 3rd, tracking shows they have them, bank shows nothing",
+    "Festival was called off in June and the organisers have gone silent",
+    "Changed my mind about the rug inside a week, they won't answer",
+    "flipkart bola 7 din me paisa aayega, 20 din ho gaye",
+    "The lamp was never dispatched and I want out",
+    "वापस किए जूतों के पैसे अब तक नहीं मिले",
+    "They offered a gift card but I paid with cash",
+    "Seller cancelled my purchase and hasn't given anything back",
+    "Gave the item to the pickup guy, no credit since"
+  ],
+  "order": [
+    "Paid for three rolls, found one",
+    "The courier handed me a stranger's groceries",
+    "dal makhani ki jagah rajma aaya",
+    "No cutlery, no dessert, cold rice",
+    "रात के खाने में पनीर वाली सब्ज़ी थी ही नहीं",
+    "Supermarket delivery was short by the nappies and the bread",
+    "Bag was open and the chicken was gone",
+    "The cake says Happy Birthday Rahul and I am Meera",
+    "zepto left out half the list"
+  ],
+  "product": [
+    "The blender gave up after eleven uses",
+    "Bought a camera in spring, now the shutter sticks",
+    "Shop says the crack is my fault but the hinge was always loose",
+    "AC chalta hai par thanda nahi karta, 4 mahine purana",
+    "Heel came off my new boots in the street",
+    "घड़ी दूसरे ही महीने रुक गई",
+    "They swapped the motherboard and it still won't turn on",
+    "The pram wheel locks up, we got it in July",
+    "Speaker crackles at any volume since I unpacked it"
+  ],
+  "deposit": [
+    "I gave up the room in March and he is still sitting on my 40,000",
+    "Letting agent invented a carpet stain to keep the lot",
+    "Two months' advance, zero returned, phone switched off",
+    "ghar khali kiye 3 mahine ho gaye, advance nahi mila",
+    "The bond people say the owner must release it",
+    "कमरा छोड़ दिया पर सिक्योरिटी नहीं मिली",
+    "Left the studio cleaner than I found it and lost £900",
+    "My hostel says the caution amount is non-refundable now",
+    "Our old house owner wants to charge us for ten-year-old paint"
+  ],
+  "invoice": [
+    "Finished the kitchen tiles in August and the builder dodges my calls",
+    "Magazine ran my photos, accounts department ran away",
+    "My biggest customer is ninety days behind",
+    "video edit karke diya, client ab reply nahi karta",
+    "They signed off the report and then questioned my day rate",
+    "अनुवाद का काम पूरा किया, कंपनी भुगतान नहीं कर रही",
+    "Startup owes me two milestones for the app",
+    "Statement of work completed, remittance outstanding",
+    "I taught twelve classes and was paid for four"
+  ]
+}

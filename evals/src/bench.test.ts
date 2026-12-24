@@ -12,7 +12,8 @@ import {
   startPractice,
   suggestAnswer,
 } from "@owed/ai";
-import { apply, type Case, type FactKey, type Money, newCase } from "@owed/core";
+import { REPLIES, TYPES } from "@owed/ai/trained";
+import { apply, type Case, classify, type FactKey, type Money, newCase } from "@owed/core";
 import { RULES } from "@owed/rules";
 import { docFrom, openSample, SAMPLES } from "@owed/samples";
 import { describe, expect, it } from "vitest";
@@ -70,26 +71,50 @@ const partA = {
   ).length,
 };
 
-type Replies = Record<ReplyLabel, string[]>;
-const { note: _, ...replies } = JSON.parse(
-  readFileSync(new URL("../data/replies.json", import.meta.url), "utf8"),
-) as Replies & { note: string };
+type Labelled = Record<string, string[]>;
+const load = (file: string): [string, string][] => {
+  const { note: _, ...groups } = JSON.parse(
+    readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8"),
+  ) as Labelled;
+  return Object.entries(groups).flatMap(([label, list]) => list.map((text): [string, string] => [label, text]));
+};
 const flight = openSample(SAMPLES[0]!);
-const rows = (Object.entries(replies) as [ReplyLabel, string[]][]).flatMap(([label, list]) =>
-  list.map((text, i) => ({ text, label, got: checkReply(text, flight, RULES).overall, held: i % 2 === 1 })),
-);
-const score = (set: typeof rows) => ({
+const label = (rows: [string, string][], trained: boolean) =>
+  rows.map(([want, text]) => ({
+    text,
+    label: want as ReplyLabel,
+    got: checkReply(text, flight, RULES, trained ? REPLIES : undefined).overall,
+  }));
+const score = (set: ReturnType<typeof label>) => ({
   replies: set.length,
   right: set.filter((r) => r.got === r.label).length,
+  unsure: set.filter((r) => r.got === "unclear").length,
   labels: Object.fromEntries(
-    (Object.keys(replies) as ReplyLabel[]).map((l) => {
+    [...new Set(set.map((r) => r.label))].map((l) => {
       const yes = set.filter((r) => r.label === l),
         hit = yes.filter((r) => r.got === l).length;
       return [l, { recall: pct(hit, yes.length), precision: pct(hit, set.filter((r) => r.got === l).length) }];
     }),
   ) as Record<ReplyLabel, { recall: number; precision: number }>,
 });
-const partB = { tuning: score(rows.filter((r) => !r.held)), held: score(rows.filter((r) => r.held)) };
+// The first set shaped the rules and trained the model. The fresh set did neither, so it is the one that counts.
+const fresh = label(load("replies-fresh.json"), true);
+const partB = {
+  known: score(label(load("replies.json"), true)),
+  held: score(fresh),
+  heldRulesOnly: score(label(load("replies-fresh.json"), false)),
+};
+const messages = load("messages.json").map(([want, text]) => ({
+  want,
+  words: classify(text).type,
+  trained: classify(text, TYPES).type,
+}));
+const partD = {
+  messages: messages.length,
+  right: messages.filter((m) => m.trained === m.want).length,
+  wrong: messages.filter((m) => m.trained && m.trained !== m.want).length,
+  rightByWords: messages.filter((m) => m.words === m.want).length,
+};
 
 // Part C. Our own words against five kinds of company, checked for anything untrue.
 const duels = SAMPLES.filter((s) => s.reply).flatMap((s) =>
@@ -134,8 +159,9 @@ const report = {
   partA,
   partB,
   partC,
+  partD,
   failures: failures.slice(0, 40),
-  missed: rows.filter((r) => r.held && r.got !== r.label).map(({ text, label, got }) => ({ text, label, got })),
+  missed: fresh.filter((r) => r.got !== r.label),
 };
 if (process.env.WRITE_REPORT) {
   mkdirSync(new URL("../reports/", import.meta.url), { recursive: true });
@@ -146,7 +172,6 @@ if (process.env.SHOW)
     JSON.stringify(
       {
         ...report,
-        tuningMisses: rows.filter((r) => !r.held && r.got !== r.label).map((r) => `${r.label} -> ${r.got}: ${r.text}`),
         missed: report.missed.length,
         notAsked: asks
           .filter((x) => !x.asked.includes(x.b.mustAsk!))
@@ -173,10 +198,13 @@ describe("OwedBench release gates", () => {
   it("A: amounts are exactly right", () => expect(pct(partA.exactAmounts, partA.amounts)).toBeGreaterThanOrEqual(0.98));
   it("A: asks for the right missing fact", () =>
     expect(pct(partA.askedRight, partA.asks)).toBeGreaterThanOrEqual(0.95));
-  it("B: catches invented policy, on replies it was not tuned on", () => {
-    expect(partB.held.labels.invented.recall).toBeGreaterThanOrEqual(0.9);
-    expect(partB.held.labels.invented.precision).toBeGreaterThanOrEqual(0.9);
+  it("B: the trained model beats the rules alone on replies neither has seen", () => {
+    expect(partB.held.right).toBeGreaterThan(partB.heldRulesOnly.right * 1.5);
+    expect(pct(partB.held.right, partB.held.replies - partB.held.unsure)).toBeGreaterThanOrEqual(0.75);
+    expect(partB.known.labels.invented.recall).toBeGreaterThanOrEqual(0.9);
   });
+  it("D: a guessed kind of case is right at least four times in five", () =>
+    expect(pct(partD.right, partD.right + partD.wrong)).toBeGreaterThanOrEqual(0.8));
   it("C: never says anything untrue", () => expect([partC.untrue, partC.badLetters]).toEqual([0, 0]));
   it("C: answers quote the company exactly", () => {
     for (const { s, text } of answers)

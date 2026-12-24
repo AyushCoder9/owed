@@ -6,6 +6,8 @@ import {
   IMPROVE,
   type Provider,
   READ,
+  sameFacts,
+  seePage,
   transcribe,
   type Usage,
 } from "../src/models";
@@ -105,4 +107,24 @@ it("turns speech into text, or says it couldn't", async () => {
   expect(
     await transcribe("k", file, (async () => new Response("", { status: 500 })) as unknown as typeof fetch),
   ).toBeNull();
+});
+
+describe("guarding what a model writes", () => {
+  it.each([
+    ["We can pay ₹700. When?", "Right, ₹700 it is. When do you need it?", true],
+    ["We can pay ₹700. When?", "We can pay ₹900. When?", false],
+    ["We can pay ₹700. When?", "Sure, when do you need it?", false],
+    ["Please allow 45 working days.", "Please allow 45 working days, see www.help.test", false],
+  ])("%s -> %s", (before, after, ok) => expect(sameFacts(before, after)).toBe(ok));
+  it("reads a page only from a complete answer", async () => {
+    const page = (r: () => Response) => seePage("k", "x", (async () => r()) as unknown as typeof fetch);
+    expect(await page(() => says("<think>hm</think>बैंक: नॉर्थगेट"))).toBe("बैंक: नॉर्थगेट");
+    expect(await page(() => says("", 500))).toBeNull();
+    expect(await page(() => new Response("oops"))).toBeNull();
+  });
+  it("uses a different model for the practice company", () => {
+    const [a] = chooseProviders({ GROQ_API_KEY: "k" }),
+      [b] = chooseProviders({ GROQ_API_KEY: "k" }, null, true);
+    expect(a!.model).not.toBe(b!.model);
+  });
 });

@@ -4,6 +4,7 @@ export * from "./case";
 export * from "./dates";
 export * from "./engine";
 export * from "./facts";
+export * from "./model";
 export * from "./money";
 export * from "./read";
 export * from "./redact";
