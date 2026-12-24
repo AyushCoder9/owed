@@ -17,6 +17,11 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Look for leaked keys
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --no-banner
+      - name: Scan the code for security mistakes
+        run: >
+          docker run --rm -v "$PWD:/src" semgrep/semgrep:1.140.0 semgrep scan --error --quiet --metrics=off
+          --config p/typescript --config p/react --config p/nodejs --config p/secrets --config p/sql-injection
+          --exclude ml --exclude packages/rules/sources /src
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
@@ -43,6 +48,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: traces, path: apps/web/test-results, retention-days: 7 }
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm dlx @lhci/cli@0.15.1 autorun --config=.lighthouserc.json
   mutation:
     runs-on: ubuntu-latest
     timeout-minutes: 20

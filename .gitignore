@@ -36,3 +36,6 @@ packages/core/reports/
 
 # copied from packages at build time
 apps/web/public/vendor/
+
+# speed reports and visual test output
+.lighthouseci/

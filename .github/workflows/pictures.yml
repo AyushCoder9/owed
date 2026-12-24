@@ -1,0 +1,21 @@
+name: Update pictures
+# Run by hand after changing how a screen looks. Download the result, check it, then commit it to e2e/.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web exec playwright test visual --project=desktop --update-snapshots
+        env: { PICTURES: 1 }
+      - uses: actions/upload-artifact@v4
+        with: { name: pictures, path: e2e/visual.spec.ts-snapshots, retention-days: 7 }
