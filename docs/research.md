@@ -32,7 +32,7 @@ Asking costs one tap and a wrong guess costs trust, so the limit is set high.
 
 ## Finding the right paragraph
 
-30 everyday questions over 19 official texts. A hit means the right clause is in the first three.
+30 everyday questions over 20 stored texts. A hit means the right clause is in the first three.
 
 | Search | Hits |
 |---|---|

@@ -83,6 +83,7 @@ describe("the company graph", () => {
     const z = await aboutCompany(db, "Zomato");
     expect(z.policies.map((p) => p.id)).toContain("zomato.proof");
     expect(z.regulators.map((r) => r.id)).toEqual(["National Consumer Helpline"]);
+    expect((await aboutCompany(db, "Blinkit")).policies.map((p) => p.id)).toContain("blinkit.time");
     const indigo = await aboutCompany(db, " indigo ");
     expect(indigo.regulators.map((r) => r.id)).toContain("AirSewa");
     expect(indigo.rules.length).toBeGreaterThan(2);

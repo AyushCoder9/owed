@@ -25,7 +25,33 @@ const ZOMATO = {
   from: "2026-02-19",
   copy: "zomato-terms-2026-02.txt",
 };
+const BLINKIT = {
+  company: "Blinkit",
+  url: "https://blinkit.com/terms",
+  from: "2026-02-01",
+  copy: "blinkit-terms-2026-02.txt",
+};
 export const POLICIES: readonly Policy[] = [
+  {
+    ...BLINKIT,
+    id: "blinkit.wrong",
+    clause: "Returns & Refunds",
+    quote: "if the product is damaged, defective, expired at the time of delivery or incorrectly delivered",
+  },
+  {
+    ...BLINKIT,
+    id: "blinkit.proof",
+    clause: "Returns & Refunds",
+    quote:
+      "You will be required to share proof of the issue (including images/ video) before any resolution can be provided.",
+  },
+  {
+    ...BLINKIT,
+    id: "blinkit.time",
+    clause: "Returns & Refunds",
+    quote:
+      "All refunds for permitted returns and permitted cancellations will be processed within 7 working days from the date of return/ cancellation approval of the product subject to satisfactory checks.",
+  },
   {
     ...ZOMATO,
     id: "zomato.proof",
