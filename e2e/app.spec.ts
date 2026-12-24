@@ -111,7 +111,8 @@ test("somewhere without a checked law falls back to a written promise", async ({
     const before = await q.innerText();
     if (await q.getByRole("radio", { name: "Somewhere else" }).isVisible()) await answer(page, "Somewhere else");
     else await q.getByRole("button", { name: "I don't know" }).click();
-    await expect.poll(async () => ((await q.isVisible()) ? await q.innerText() : "")).not.toBe(before);
+    // The question can go away between looking and reading, which counts as moving on.
+    await expect.poll(() => q.innerText({ timeout: 500 }).catch(() => "")).not.toBe(before);
   }
   await expect(page.getByText("We don't have a checked law for this")).toBeVisible();
   await page.getByRole("radio", { name: "Yes" }).click();

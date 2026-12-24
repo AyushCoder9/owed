@@ -1,3 +1,27 @@
+/*
+ * Shown for the moment before our font arrives, and sized to match it, so no line breaks differently and nothing jumps.
+ * Widths were measured against Arial. The other names are what Linux and Android have in its place.
+ */
+@font-face {
+  font-family: "Stand-in";
+  src:
+    local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"), local("Roboto");
+  size-adjust: 93%;
+  ascent-override: 97%;
+  descent-override: 39%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Stand-in Wide";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"),
+    local("Arimo Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 100 900;
+  size-adjust: 110%;
+  ascent-override: 82%;
+  descent-override: 33%;
+  line-gap-override: 0%;
+}
 @layer reset, base, parts, screens;
 
 @layer reset {
@@ -121,7 +145,7 @@
     min-height: 100dvh;
     background: var(--ground);
     color: var(--ink);
-    font-family: var(--font-anek), var(--font-deva), system-ui, sans-serif;
+    font-family: var(--font-anek), "Stand-in", var(--font-deva), system-ui, sans-serif;
     font-size: 1.0625rem;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
@@ -149,6 +173,7 @@
     caret-color: var(--cobalt);
   }
   .wide {
+    font-family: var(--font-anek), "Stand-in Wide", var(--font-deva), system-ui, sans-serif;
     font-stretch: 118%;
     font-weight: 750;
     letter-spacing: -0.015em;

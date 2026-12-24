@@ -8,7 +8,12 @@ import { RegisterWorker } from "../ui/worker";
 import "./globals.css";
 import "./screens.css";
 
-const latin = Anek_Latin({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-anek" });
+const latin = Anek_Latin({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  variable: "--font-anek",
+  adjustFontFallback: false,
+});
 const deva = Anek_Devanagari({ subsets: ["devanagari"], axes: ["wdth"], variable: "--font-deva", preload: false });
 const code = B612_Mono({ subsets: ["latin"], weight: "400", variable: "--font-code", preload: false });
 

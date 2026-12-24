@@ -9,6 +9,13 @@ import { Icon, type IconName } from "../../ui/icons";
 import { Button, LangSwitch } from "../../ui/parts";
 import { ThemeButton, Wordmark } from "../site/chrome";
 
+export const START = {
+  title: tx("What do they owe you?", "उन पर आपका क्या बनता है?"),
+  lead: tx(
+    "Add one thing: a photo, a PDF, an email, a chat or a voice note.",
+    "एक चीज़ जोड़ें: फ़ोटो, PDF, ईमेल, चैट या वॉइस नोट।",
+  ),
+};
 type Ctx = { me: Me; setMe: (m: Me) => void };
 const MeContext = createContext<Ctx | null>(null);
 export const useMe = () => {
@@ -111,9 +118,18 @@ export function Shell({ signedIn, children }: { signedIn: boolean; children: Rea
           <MeContext value={value}>{children}</MeContext>
         ) : (
           !error && (
-            <div className="skeleton" role="status">
-              <span className="sr">{t(tx("Opening", "खुल रहा है"))}</span>
-            </div>
+            <>
+              {path === "/app/new" && (
+                // The same words the screen opens with, so a slow phone has something to read straight away.
+                <div className="drop">
+                  <p className="wide h1">{t(START.title)}</p>
+                  <p className="lead">{t(START.lead)}</p>
+                </div>
+              )}
+              <div className="skeleton" role="status">
+                <span className="sr">{t(tx("Opening", "खुल रहा है"))}</span>
+              </div>
+            </>
           )
         )}
       </main>

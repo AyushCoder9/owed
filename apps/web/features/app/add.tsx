@@ -9,7 +9,7 @@ import { CannotRead, hashOf, type ReadResult, readFile } from "../../lib/client/
 import { tx, useLang } from "../../lib/i18n";
 import { Icon, TYPE_ICON } from "../../ui/icons";
 import { Button, Consent } from "../../ui/parts";
-import { useMe } from "./shell";
+import { START, useMe } from "./shell";
 
 const WHY = {
   type: tx(
@@ -256,15 +256,8 @@ export function Add() {
           </p>
         ) : (
           <>
-            <h1 className="wide h1">{t(tx("What do they owe you?", "उन पर आपका क्या बनता है?"))}</h1>
-            <p className="lead">
-              {t(
-                tx(
-                  "Add one thing: a photo, a PDF, an email, a chat or a voice note.",
-                  "एक चीज़ जोड़ें: फ़ोटो, PDF, ईमेल, चैट या वॉइस नोट।",
-                ),
-              )}
-            </p>
+            <h1 className="wide h1">{t(START.title)}</h1>
+            <p className="lead">{t(START.lead)}</p>
             <div className="row">
               <FileTrigger
                 acceptedFileTypes={["image/*"]}
