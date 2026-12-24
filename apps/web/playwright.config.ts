@@ -12,9 +12,10 @@ export default defineConfig({
   reporter: [["list"]],
   use: { baseURL: live ?? local, timezoneId: "Asia/Kolkata", locale: "en-GB", trace: "retain-on-failure" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /security|keyboard/ },
-    { name: "safari", use: { ...devices["Desktop Safari"] }, testIgnore: /security|passkey/ },
+    // Reading thirty documents and comparing pictures need a fresh local server, not the live site.
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: live ? /reading|visual/ : [] },
+    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /security|keyboard|reading|visual/ },
+    { name: "safari", use: { ...devices["Desktop Safari"] }, testIgnore: /security|passkey|reading|visual/ },
   ],
   ...(live
     ? {}

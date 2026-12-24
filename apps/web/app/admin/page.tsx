@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { SitePage } from "../../features/site/page";
 import { app, currentUser, isAdmin } from "../../lib/server/app";
-import { DAILY_ALL } from "../../lib/server/model";
+import { meters } from "../../lib/server/usage";
 
 export const metadata = { title: "Admin", robots: { index: false } };
 /** Counts and failures only. Case contents are encrypted and can't be opened here. */
@@ -13,12 +13,11 @@ export default async function Page() {
   const { db } = await app();
   const one = async (q: ReturnType<typeof sql>) =>
     ((await db.execute(q)) as unknown as { rows: { n: number }[] }).rows[0]?.n ?? 0;
-  const [people, guests, cases, calls, bytes] = await Promise.all([
+  const [people, guests, cases, used] = await Promise.all([
     one(sql`select count(*)::int n from "user" where not coalesce(is_anonymous, false)`),
     one(sql`select count(*)::int n from "user" where is_anonymous`),
     one(sql`select count(*)::int n from cases`),
-    one(sql`select count(*)::int n from model_calls where created_at > now() - interval '1 day'`),
-    one(sql`select (pg_database_size(current_database()) / 1048576)::int n`),
+    meters(),
   ]);
   const [parked, changed, notes] = await Promise.all([
     db
@@ -38,8 +37,7 @@ export default async function Page() {
             ["Accounts", people],
             ["Guests", guests],
             ["Cases", cases],
-            ["Model calls today", `${calls} of ${DAILY_ALL}`],
-            ["Database", `${bytes} MB of 1,024`],
+            ...used.map((m) => [`Used: ${m.name.en}`, `${m.used} of ${m.of}`] as const),
           ].map(([k, v]) => (
             <tr key={k}>
               <td>{k}</td>

@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FileTrigger } from "react-aria-components";
 import { ApiError, api, errorText, sendActions } from "../../lib/client/api";
-import { saveOriginal } from "../../lib/client/originals";
+import { backUp, saveOriginal } from "../../lib/client/originals";
 import { CannotRead, hashOf, type ReadResult, readFile } from "../../lib/client/read-file";
 import { tx, useLang } from "../../lib/i18n";
 import { Icon, TYPE_ICON } from "../../ui/icons";
-import { Button } from "../../ui/parts";
+import { Button, Consent } from "../../ui/parts";
 import { useMe } from "./shell";
 
 const WHY = {
@@ -48,11 +48,15 @@ export function useAdd(existing?: { id: string; type: CaseType | null; add: (a: 
   const router = useRouter();
   const [step, setStep] = useState<keyof typeof STEP | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [consent, setConsent] = useState<((yes: boolean) => void) | null>(null);
 
   const save = useCallback(
     async (read: ReadResult, name: string, hash?: string): Promise<string | null> => {
       setStep("saving");
-      const local = readFacts(read.text, existing?.type);
+      const model = existing?.type
+        ? undefined
+        : await import("@owed/ai/trained").then((m) => m.TYPES).catch(() => undefined);
+      const local = readFacts(read.text, existing?.type, model);
       const { text } = redact(read.text, local.facts);
       const facts = [...local.facts];
       if (local.type && (me.features.model || me.settings.hasModelKey)) {
@@ -78,10 +82,21 @@ export function useAdd(existing?: { id: string; type: CaseType | null; add: (a: 
             }
           : {}),
       };
-      const action: Action = { type: "add-doc", doc, caseType: local.type, facts };
+      const actions: Action[] = [{ type: "add-doc", doc, caseType: local.type, facts }];
       if (read.pages.length) await saveOriginal(id, read.pages);
-      if (existing) return (await existing.add([action])) ? id : null;
-      const saved = await sendActions(null, [action]);
+      // The page is safe on this device either way, so the case never waits for its backup.
+      const copy = (caseId: string) => {
+        if (me.settings.backup && read.pages.length) void backUp(id, caseId, read.pages);
+      };
+      if (existing) {
+        if (!(await existing.add(actions))) return null;
+        copy(existing.id);
+        return id;
+      }
+      if (me.settings.country && !facts.some((f) => f.key === "place"))
+        actions.push({ type: "set-fact", key: "place", value: me.settings.country });
+      const saved = await sendActions(null, actions);
+      copy(saved.case.id);
       router.push(`/app/case/${saved.case.id}?scan=1`);
       return id;
     },
@@ -117,12 +132,29 @@ export function useAdd(existing?: { id: string; type: CaseType | null; add: (a: 
   const addFile = useCallback(
     (file: File) =>
       run(async () => {
-        const read = await readFile(file, setStep, async (f) => {
-          if (!me.features.voice && !me.settings.hasModelKey) throw new CannotRead("voice");
-          const form = new FormData();
-          form.set("file", f);
-          return (await api<{ text: string }>("transcribe", { form })).text;
-        });
+        const read = await readFile(
+          file,
+          setStep,
+          async (f) => {
+            if (!me.features.voice && !me.settings.hasModelKey) throw new CannotRead("voice");
+            const form = new FormData();
+            form.set("file", f);
+            return (await api<{ text: string }>("transcribe", { form })).text;
+          },
+          async (pages) => {
+            if (!me.features.see && !me.settings.hasModelKey) return null;
+            const yes = await new Promise<boolean>((done) => setConsent(() => done));
+            setConsent(null);
+            if (!yes) return null;
+            const texts: string[] = [];
+            for (const p of pages.slice(0, 4)) {
+              const form = new FormData();
+              form.set("file", new File([p], "page.jpg", { type: "image/jpeg" }));
+              texts.push((await api<{ text: string }>("see", { form })).text);
+            }
+            return texts.join("\n");
+          },
+        );
         return save(read, file.name || "document", await hashOf(file));
       }),
     [run, save, me],
@@ -131,7 +163,22 @@ export function useAdd(existing?: { id: string; type: CaseType | null; add: (a: 
     (text: string, name: string) => run(() => save({ kind: "text", text, pages: [] }, name)),
     [run, save],
   );
-  return { addFile, addText, busy: step ? t(STEP[step]) : null, error };
+  const ask = consent && (
+    <Consent
+      title={t(tx("Read this picture online?", "यह चित्र ऑनलाइन पढ़ें?"))}
+      yes={t(tx("Send the picture", "चित्र भेजें"))}
+      no={t(tx("Keep it on my device", "मेरे डिवाइस पर रखें"))}
+      onAnswer={consent}
+    >
+      {t(
+        tx(
+          "The reader on your device can't make out this page. We can send the whole picture to Groq, a model provider, to read it. Nothing in a picture can be hidden first, so leave out pages with a full card or ID number.",
+          "आपके डिवाइस का रीडर यह पन्ना नहीं पढ़ पाया। हम पूरा चित्र पढ़ने के लिए Groq नाम की सेवा को भेज सकते हैं। चित्र में कुछ भी पहले छिपाया नहीं जा सकता, इसलिए पूरे कार्ड या ID नंबर वाले पन्ने न भेजें।",
+        ),
+      )}
+    </Consent>
+  );
+  return { addFile, addText, ask, busy: step ? t(STEP[step]) : null, error };
 }
 
 type Mail = { id: string; from: string; subject: string; text: string };
@@ -139,7 +186,7 @@ export function Add() {
   const { t } = useLang();
   const { me } = useMe();
   const router = useRouter();
-  const { addFile, addText, busy, error } = useAdd();
+  const { addFile, addText, ask, busy, error } = useAdd();
   const [text, setText] = useState("");
   const [over, setOver] = useState(false);
   const [mail, setMail] = useState<Mail[]>([]);
@@ -170,7 +217,12 @@ export function Add() {
   }, [addFile, addText]);
   const byType = async (caseType: CaseType) => {
     try {
-      const s = await sendActions(null, [{ type: "set-type", caseType }]);
+      const s = await sendActions(null, [
+        { type: "set-type", caseType },
+        ...(me.settings.country
+          ? [{ type: "set-fact" as const, key: "place" as const, value: me.settings.country }]
+          : []),
+      ]);
       router.push(`/app/case/${s.case.id}`);
     } catch (e) {
       setFailed(errorText(e));
@@ -179,6 +231,7 @@ export function Add() {
 
   return (
     <div className="stack" style={{ "--gap": "2rem" } as React.CSSProperties}>
+      {ask}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping is an extra. The buttons inside do the same. */}
       <div
         className="drop"
@@ -250,10 +303,15 @@ export function Add() {
       <p className="note">
         <Icon name="lock" />
         {t(
-          tx(
-            "The file stays on this device. We save only its text, with card, account, ID and phone numbers hidden.",
-            "फ़ाइल इसी डिवाइस पर रहती है। हम केवल उसका टेक्स्ट रखते हैं, कार्ड, खाता, ID और फ़ोन नंबर छिपाकर।",
-          ),
+          me.settings.backup
+            ? tx(
+                "The file is read on this device. We save its text, with card, account, ID and phone numbers hidden, and an encrypted copy of the pages because backup is on.",
+                "फ़ाइल इसी डिवाइस पर पढ़ी जाती है। हम उसका टेक्स्ट रखते हैं, कार्ड, खाता, ID और फ़ोन नंबर छिपाकर, और बैकअप चालू होने से पन्नों की एन्क्रिप्टेड प्रति भी।",
+              )
+            : tx(
+                "The file stays on this device. We save only its text, with card, account, ID and phone numbers hidden.",
+                "फ़ाइल इसी डिवाइस पर रहती है। हम केवल उसका टेक्स्ट रखते हैं, कार्ड, खाता, ID और फ़ोन नंबर छिपाकर।",
+              ),
         )}
       </p>
 

@@ -57,6 +57,8 @@ export type Me = {
     timeZone: string;
     notify: boolean;
     shareOutcomes: boolean;
+    backup: boolean;
+    country: "IN" | "EU" | "US" | "other" | null;
     calendarToken: string;
     inboundToken: string;
     hasModelKey: boolean;

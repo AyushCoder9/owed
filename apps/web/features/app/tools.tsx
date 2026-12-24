@@ -7,6 +7,7 @@ import { readFile } from "../../lib/client/read-file";
 import { tx, useLang } from "../../lib/i18n";
 import { Icon } from "../../ui/icons";
 import { Button } from "../../ui/parts";
+import { CompanyLookup } from "../case/company";
 import { type Outcome, OutcomeTable } from "../case/outcomes";
 import { Subscriptions } from "../case/subscriptions";
 
@@ -117,7 +118,7 @@ export function OutcomesScreen() {
     );
   if (!rows) return <div className="skeleton" role="status" />;
   return (
-    <div className="stack">
+    <div className="stack" style={{ "--gap": "2rem" } as React.CSSProperties}>
       {rows.length === 0 && (
         <>
           <h1 className="wide h1">{t(tx("No results to show yet", "अभी कोई नतीजा नहीं"))}</h1>
@@ -131,6 +132,7 @@ export function OutcomesScreen() {
           </p>
         </>
       )}
+      <CompanyLookup />
       <OutcomeTable rows={rows} />
     </div>
   );

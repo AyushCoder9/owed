@@ -6,6 +6,7 @@ import { useState } from "react";
 import { tx, useLang } from "../../lib/i18n";
 import { Icon, TYPE_ICON } from "../../ui/icons";
 import { Choices } from "../../ui/parts";
+import { LawSearch } from "./law-search";
 
 const PLACE = {
   all: tx("Everywhere", "सभी"),
@@ -39,6 +40,7 @@ export function RulesList({ sources }: { sources: SourceState }) {
             ),
           )}
         </p>
+        <LawSearch />
         <Choices
           label={t(tx("Country", "देश"))}
           value={place}

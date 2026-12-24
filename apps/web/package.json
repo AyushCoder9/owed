@@ -20,6 +20,7 @@
     "@owed/db": "workspace:*",
     "@owed/rules": "workspace:*",
     "@owed/samples": "workspace:*",
+    "@owed/search": "workspace:*",
     "@paddleocr/paddleocr-js": "^0.4.2",
     "@react-three/fiber": "^9.8.2",
     "@upstash/qstash": "^2.13.0",

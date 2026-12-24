@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
 // Next.js and the theme styles need inline script and style. Everything else is limited to our own address.
@@ -17,8 +18,14 @@ const csp = [
 const dev = process.env.NODE_ENV === "development";
 
 const config: NextConfig = {
-  transpilePackages: ["@owed/ai", "@owed/core", "@owed/rules", "@owed/samples", "@owed/db"],
-  serverExternalPackages: ["@electric-sql/pglite", "pg", "web-push"],
+  transpilePackages: ["@owed/ai", "@owed/core", "@owed/rules", "@owed/samples", "@owed/db", "@owed/search"],
+  serverExternalPackages: ["@electric-sql/pglite", "@electric-sql/pglite-pgvector", "pg", "web-push"],
+  // The search reads the stored texts and its word vectors from disk, which the build can't see by itself.
+  outputFileTracingRoot: join(import.meta.dirname, "../.."),
+  outputFileTracingIncludes: {
+    "/api/search": ["../../packages/search/model/*", "../../packages/rules/sources/*"],
+    "/api/company": ["../../packages/search/model/*", "../../packages/rules/sources/*"],
+  },
   poweredByHeader: false,
   reactStrictMode: true,
   headers: async () => [

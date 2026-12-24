@@ -1,28 +1,29 @@
 "use client";
 import { type Doc, type FactKey, type FactMap, factDef } from "@owed/core";
 import { useEffect, useState } from "react";
-import { loadOriginal } from "../../lib/client/originals";
+import { loadOriginal, restore } from "../../lib/client/originals";
 import { useLang } from "../../lib/i18n";
 
 /** Pictures of the original pages, if this device still has them. */
-export function usePages(docId: string | undefined, on: boolean): string[] {
+export function usePages(docId: string | undefined, on: boolean, backedUp = false): string[] {
   const [urls, setUrls] = useState<string[]>([]);
   useEffect(() => {
     let made: string[] = [],
       live = true;
     setUrls([]);
     if (docId && on)
-      void loadOriginal(docId).then((o) => {
-        if (live) {
+      void loadOriginal(docId)
+        .then((o) => (o.length || !backedUp ? o : restore(docId)))
+        .then((o) => {
+          if (!live) return;
           made = o.map((p) => URL.createObjectURL(p));
           setUrls(made);
-        }
-      });
+        });
     return () => {
       live = false;
       for (const u of made) URL.revokeObjectURL(u);
     };
-  }, [docId, on]);
+  }, [docId, on, backedUp]);
   return urls;
 }
 

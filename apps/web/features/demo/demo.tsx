@@ -181,39 +181,43 @@ export function Demo({ children }: { children: React.ReactNode }) {
             onChange={(id) => open(id, false)}
             options={SAMPLES.map((s) => ({ id: s.id, label: t(s.label) }))}
           />
-          <p className="small soft">
-            {t(
-              tx(
-                "Sample data. The companies are invented; the rules are real and checked live in your browser.",
-                "नमूना डेटा। कंपनियाँ काल्पनिक हैं; नियम असली हैं और आपके ब्राउज़र में जाँचे जाते हैं।",
-              ),
-            )}
-          </p>
+          <div className="row between">
+            <p className="small soft">
+              {t(
+                tx(
+                  "Sample data. The companies are invented; the rules are real and checked live in your browser.",
+                  "नमूना डेटा। कंपनियाँ काल्पनिक हैं; नियम असली हैं और आपके ब्राउज़र में जाँचे जाते हैं।",
+                ),
+              )}
+            </p>
+            <details className="tried">
+              <summary>
+                <Icon name="check" size={18} />
+                <b className="num">
+                  {tried.size}/{FEATURES.length}
+                </b>{" "}
+                {t(tx("tried", "आज़माए"))}
+              </summary>
+              <div className="tried-list">
+                <ol>
+                  {FEATURES.map((f, i) => (
+                    <li key={f.en} data-done={tried.has(i + 1)}>
+                      <Icon name={tried.has(i + 1) ? "check" : "plus"} size={16} />
+                      {f[lang]}
+                    </li>
+                  ))}
+                </ol>
+                <Button size="small" onPress={() => setTried(new Set())}>
+                  {t(tx("Start over", "फिर से शुरू"))}
+                </Button>
+              </div>
+            </details>
+          </div>
         </div>
         <CaseProvider store={store}>
           <Workbench scanning={scanning} />
         </CaseProvider>
         <More case={c} onTried={mark} onReset={() => open(sample.id === "own" ? "flight" : sample.id, false)} />
-        <details className="tried">
-          <summary>
-            <Icon name="check" size={18} />
-            <b className="num">
-              {tried.size}/{FEATURES.length}
-            </b>{" "}
-            {t(tx("tried", "आज़माए"))}
-          </summary>
-          <ol>
-            {FEATURES.map((f, i) => (
-              <li key={f.en} data-done={tried.has(i + 1)}>
-                <Icon name={tried.has(i + 1) ? "check" : "plus"} size={16} />
-                {f[lang]}
-              </li>
-            ))}
-          </ol>
-          <Button size="small" onPress={() => setTried(new Set())}>
-            {t(tx("Start over", "फिर से शुरू"))}
-          </Button>
-        </details>
       </section>
     </>
   );

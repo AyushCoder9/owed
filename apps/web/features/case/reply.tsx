@@ -1,8 +1,8 @@
 "use client";
-import { answerReply, checkReply, LABELS } from "@owed/ai";
-import { addDays, canDo, digitsOf, formatDay, formatMoney, money, parseMoney } from "@owed/core";
+import { answerReply, checkReply, flagFrom, LABELS, type ReplyLabel } from "@owed/ai";
+import { addDays, canDo, digitsOf, formatDay, formatMoney, money, parseMoney, type TextModel } from "@owed/core";
 import { RULES, regulatorFor } from "@owed/rules";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { tx, useLang } from "../../lib/i18n";
 import { Icon } from "../../ui/icons";
 import { Ask, Button, CopyButton } from "../../ui/parts";
@@ -54,12 +54,28 @@ export function SettleButton() {
 }
 
 export function ReplyTab() {
-  const { case: c, act, today, sampleReply, onTried } = useCase();
+  const { case: c, act, today, sampleReply, onTried, readReply } = useCase();
   const { t } = useLang();
   const [text, setText] = useState("");
   const [pick, setPick] = useState(0);
   const last = c.messages.findLast((m) => m.from === "them");
-  const check = useMemo(() => (last ? checkReply(last.text, c, RULES) : null), [last, c]);
+  const [model, setModel] = useState<TextModel>();
+  // Fetched only by people who reach this tab. Until then, or offline, the exact rules answer alone.
+  useEffect(() => {
+    void import("@owed/ai/trained").then((m) => setModel(m.REPLIES)).catch(() => {});
+  }, []);
+  const own = useMemo(() => (last ? checkReply(last.text, c, RULES, model) : null), [last, c, model]);
+  const [second, setSecond] = useState<{ text: string; label: ReplyLabel; quote: string } | null>(null);
+  const unsure = Boolean(model && last && own?.overall === "unclear");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one question per message, however often the screen redraws.
+  useEffect(() => {
+    if (unsure && last && readReply) void readReply(last.text).then((r) => r && setSecond({ ...r, text: last.text }));
+  }, [unsure, last?.text]);
+  const check = useMemo(() => {
+    if (!unsure || !last || second?.text !== last.text) return own;
+    const f = flagFrom(last.text, second.label, second.quote, c, RULES);
+    return f ? { overall: f.label, flags: [f] } : own;
+  }, [own, unsure, last, second, c]);
   const ready = canDo(c, "reply");
   const regulator = c.type ? regulatorFor(c.type, c.decision?.results.find((r) => r.result === "yes")?.ruleId) : null;
   const add = async (reply: string) => {
@@ -117,6 +133,16 @@ export function ReplyTab() {
               <h3 className="wide h3">
                 {flag ? t(LABELS[flag.label]) : t(tx("Nothing stands out", "कुछ ख़ास नहीं दिखा"))}
               </h3>
+              {flag?.guessed && (
+                <p className="small soft">
+                  {t(
+                    tx(
+                      "This is our best reading, not an exact match. Check that you agree.",
+                      "यह हमारी सबसे अच्छी समझ है, पक्का मेल नहीं। खुद देखकर तय करें।",
+                    ),
+                  )}
+                </p>
+              )}
               {flag?.against?.quote ? (
                 <>
                   <p>

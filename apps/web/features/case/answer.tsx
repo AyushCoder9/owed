@@ -13,7 +13,7 @@ import { useCase } from "./store";
 import { WhatIf } from "./what-if";
 
 export function AnswerTab({ scanning }: { scanning: boolean }) {
-  const { case: c, act, onTried, error, mode, addMore } = useCase();
+  const { case: c, act, onTried, error, mode, addMore, backedUp } = useCase();
   const { t, lang } = useLang();
   const [active, setActive] = useState<FactKey | null>(null);
   const [editing, setEditing] = useState<FactKey | null>(null);
@@ -23,7 +23,11 @@ export function AnswerTab({ scanning }: { scanning: boolean }) {
   const span = active ? c.facts[active]?.span?.docId : null;
   const doc = docs.find((x) => x.id === (span ?? docId)) ?? docs[0];
   const [plain, setPlain] = useState(false);
-  const pages = usePages(doc?.id, mode === "app");
+  const pages = usePages(
+    doc && (doc.kind === "image" || doc.kind === "pdf") ? doc.id : undefined,
+    mode === "app",
+    backedUp,
+  );
   const deciding = decidingFacts(c);
   const keys = [
     ...new Set<FactKey>([

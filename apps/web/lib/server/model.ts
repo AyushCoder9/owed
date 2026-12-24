@@ -15,9 +15,10 @@ export async function ask<T>(
   schema: z.ZodType<T>,
   system: string,
   text: string,
+  other = false,
 ): Promise<T | null> {
   const own = await store.modelKey();
-  const providers = chooseProviders(process.env, own);
+  const providers = chooseProviders(process.env, own, other);
   if (providers.length === 0) return null;
   if (!own) {
     const { db } = await app();

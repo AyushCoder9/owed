@@ -19,11 +19,12 @@ import { Button } from "../../ui/parts";
 import { useCase } from "./store";
 
 export function PracticeTab() {
-  const { case: c, act, today, onTried } = useCase();
+  const { case: c, act, today, onTried, reword } = useCase();
   const { t, lang } = useLang();
   const [run, setRun] = useState<PracticeRun | null>(c.practice.at(-1)?.done ? null : (c.practice.at(-1) ?? null));
   const [notes, setNotes] = useState<Feedback[]>([]);
   const [text, setText] = useState("");
+  const [typing, setTyping] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const weak = findWeaknesses(c, RULES);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll when a turn is added.
@@ -42,10 +43,18 @@ export function PracticeTab() {
   };
   const answer = async () => {
     if (!run || !text.trim()) return;
-    const out = answerPractice(run, text.trim(), c);
-    setRun(out.run);
+    const said = text.trim(),
+      out = answerPractice(run, said, c);
     setNotes([...notes, out.feedback]);
     setText("");
+    const next = out.run.turns.at(-1);
+    if (reword && next?.from === "company") {
+      setRun({ ...out.run, turns: out.run.turns.slice(0, -1) });
+      setTyping(true);
+      next.text = (await reword(next.text, said)) ?? next.text;
+      setTyping(false);
+    }
+    setRun(out.run);
     await act({ type: "practise", run: out.run });
   };
   const score = run ? Math.round(scoreOf(run) * 100) : 0;
@@ -117,6 +126,7 @@ export function PracticeTab() {
                   </div>
                 );
               })}
+              {typing && <p className="soft small">{t(tx("They are typing", "वे लिख रहे हैं"))}</p>}
             </div>
             {run.done ? (
               <div className="row between note" data-testid="practice-score">
@@ -150,7 +160,7 @@ export function PracticeTab() {
                   onChange={(e) => setText(e.target.value)}
                 />
                 <div className="row">
-                  <Button type="submit" kind="solid" isDisabled={!text.trim()}>
+                  <Button type="submit" kind="solid" isDisabled={!text.trim() || typing}>
                     {t(tx("Answer", "जवाब दें"))}
                   </Button>
                   <Button onPress={() => setText(suggestAnswer(run, c, RULES, formatDay(addDays(today, 14)), lang))}>

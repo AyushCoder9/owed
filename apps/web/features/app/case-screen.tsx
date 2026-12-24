@@ -1,4 +1,5 @@
 "use client";
+import type { ReplyLabel } from "@owed/ai";
 import { type Action, type Case, canDo, formatMoney } from "@owed/core";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -16,9 +17,10 @@ import { useMe } from "./shell";
 
 function AddMore({ c, act }: { c: Case; act: (a: Action[]) => Promise<boolean> }) {
   const { t } = useLang();
-  const { addFile, busy, error } = useAdd({ id: c.id, type: c.type, add: act });
+  const { addFile, ask, busy, error } = useAdd({ id: c.id, type: c.type, add: act });
   return (
     <>
+      {ask}
       <FileTrigger
         acceptedFileTypes={["image/*", "application/pdf", "text/plain", ".eml", ".txt", "audio/*"]}
         onSelect={(l) => {
@@ -184,6 +186,7 @@ export function CaseScreen({ id }: { id: string }) {
         case: c,
         today: localDay(),
         mode: "app",
+        backedUp: me.settings.backup,
         act,
         busy: false,
         error: null,
@@ -193,6 +196,15 @@ export function CaseScreen({ id }: { id: string }) {
           ? {
               improve: async (_, text) =>
                 (await api<{ text: string | null }>("improve", { body: { text } }).catch(() => ({ text: null }))).text,
+              readReply: async (text: string) => {
+                const { read } = await api<{ read: { label: ReplyLabel | "unclear"; quote: string } | null }>("label", {
+                  body: { text: text.slice(0, 8000) },
+                }).catch(() => ({ read: null }));
+                return read && read.label !== "unclear" ? { label: read.label, quote: read.quote } : null;
+              },
+              reword: async (line: string, said: string) =>
+                (await api<{ text: string | null }>("play", { body: { line, said } }).catch(() => ({ text: null })))
+                  .text,
             }
           : {}),
       },

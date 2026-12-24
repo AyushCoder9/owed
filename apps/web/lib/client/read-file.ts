@@ -1,7 +1,8 @@
-import type { Doc, Word } from "@owed/core";
+import { type Doc, fixDigits, type Word } from "@owed/core";
 import type { OcrLine, OcrReply } from "./ocr.worker";
 
-export type ReadResult = { kind: Doc["kind"]; text: string; words?: Word[]; pages: Blob[] };
+/** `unsure` means the on-device reader found little it trusts, as happens with scripts it was not trained on. */
+export type ReadResult = { kind: Doc["kind"]; text: string; words?: Word[]; pages: Blob[]; unsure?: boolean };
 export type Progress = (step: "loading" | "reading" | "listening") => void;
 export class CannotRead extends Error {
   constructor(readonly why: "type" | "size" | "empty" | "locked" | "voice" | "slow") {
@@ -88,12 +89,18 @@ function canvasOf(w: number, h: number) {
   return { canvas, ctx: canvas.getContext("2d")! };
 }
 
-async function readPictures(canvases: HTMLCanvasElement[], on: Progress): Promise<Box[][]> {
+async function readPictures(canvases: HTMLCanvasElement[], on: Progress): Promise<{ boxes: Box[][]; unsure: boolean }> {
   on("loading");
   const out: Box[][] = [];
+  let sum = 0,
+    seen = 0;
   for (const c of canvases) {
     const lines = await recognise(c.getContext("2d")!.getImageData(0, 0, c.width, c.height));
     on("reading");
+    for (const l of lines) {
+      sum += l.score * Math.max(1, l.text.length);
+      seen += Math.max(1, l.text.length);
+    }
     out.push(
       lines
         .filter((i) => i.score > 0.5 && i.text.trim())
@@ -106,7 +113,7 @@ async function readPictures(canvases: HTMLCanvasElement[], on: Progress): Promis
         }),
     );
   }
-  return out;
+  return { boxes: out, unsure: seen < 20 || sum / seen < 0.8 };
 }
 
 async function readImage(file: Blob, on: Progress): Promise<ReadResult> {
@@ -117,7 +124,9 @@ async function readImage(file: Blob, on: Progress): Promise<ReadResult> {
   const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
   const { canvas, ctx } = canvasOf(bitmap.width * scale, bitmap.height * scale);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return { kind: "image", ...layOut(await readPictures([canvas], on)), pages: [await toBlob(canvas)] };
+  const { boxes, unsure } = await readPictures([canvas], on);
+  const { text, words } = layOut(boxes);
+  return { kind: "image", text: fixDigits(text), words, pages: [await toBlob(canvas)], unsure };
 }
 
 async function readPdf(file: Blob, on: Progress): Promise<ReadResult> {
@@ -157,7 +166,9 @@ async function readPdf(file: Blob, on: Progress): Promise<ReadResult> {
   const pages = await Promise.all(canvases.map(toBlob));
   // A scanned PDF holds pictures, not text, so it is read like a photo.
   const scanned = boxes.flat().reduce((n, b) => n + b.text.length, 0) < 40;
-  const out = { kind: "pdf" as const, ...layOut(scanned ? await readPictures(canvases, on) : boxes), pages };
+  const seen = scanned ? await readPictures(canvases, on) : { boxes, unsure: false };
+  const { text, words } = layOut(seen.boxes);
+  const out = { kind: "pdf" as const, text: scanned ? fixDigits(text) : text, words, pages, unsure: seen.unsure };
   await task.destroy();
   return out;
 }
@@ -205,7 +216,16 @@ export function readEml(raw: string): string {
     .join("\n");
 }
 
-export async function readFile(file: File, on: Progress, listen: (f: File) => Promise<string>): Promise<ReadResult> {
+/**
+ * Reads a file on this device. When a picture defeats the reader, `online` may offer another way.
+ * It returns null if the user would rather not send the picture.
+ */
+export async function readFile(
+  file: File,
+  on: Progress,
+  listen: (f: File) => Promise<string>,
+  online: (pages: Blob[]) => Promise<string | null> = async () => null,
+): Promise<ReadResult> {
   if (file.size > MAX_FILE) throw new CannotRead("size");
   const name = file.name.toLowerCase();
   let out: ReadResult;
@@ -223,6 +243,11 @@ export async function readFile(file: File, on: Progress, listen: (f: File) => Pr
       pages: [],
     };
   } else throw new CannotRead("type");
+  if (out.unsure) {
+    const better = await online(out.pages);
+    // Its word positions belonged to the first reading, so they go with it.
+    if (better?.trim()) out = { kind: out.kind, text: better, pages: out.pages };
+  }
   if (!out.text.trim()) throw new CannotRead("empty");
   return { ...out, text: out.text.slice(0, 100_000) };
 }

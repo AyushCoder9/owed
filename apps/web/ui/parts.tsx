@@ -188,6 +188,42 @@ export function Ask({
   );
 }
 
+/** A question that must be answered before going on. Closing it counts as no. */
+export function Consent({
+  title,
+  yes,
+  no,
+  onAnswer,
+  children,
+}: {
+  title: string;
+  yes: string;
+  no: string;
+  onAnswer: (yes: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <ModalOverlay className="veil" isOpen isDismissable onOpenChange={(open) => !open && onAnswer(false)}>
+      <Modal>
+        <Dialog className="dialog" role="alertdialog">
+          <div className="stack">
+            <Heading slot="title" className="wide" style={{ fontSize: "1.4rem" }}>
+              {title}
+            </Heading>
+            <p>{children}</p>
+            <div className="row">
+              <Button kind="solid" onPress={() => onAnswer(true)}>
+                {yes}
+              </Button>
+              <Button onPress={() => onAnswer(false)}>{no}</Button>
+            </div>
+          </div>
+        </Dialog>
+      </Modal>
+    </ModalOverlay>
+  );
+}
+
 export function AirportField({
   label,
   value,

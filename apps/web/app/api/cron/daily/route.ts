@@ -4,6 +4,7 @@ import { app, secret } from "../../../../lib/server/app";
 import { open, Refusal } from "../../../../lib/server/http";
 import { armToday, runJobs } from "../../../../lib/server/jobs";
 import { checkSources } from "../../../../lib/server/sources";
+import { warnAdmins } from "../../../../lib/server/usage";
 
 export const maxDuration = 120;
 export const GET = open(async (req) => {
@@ -22,5 +23,5 @@ export const GET = open(async (req) => {
   await db.execute(sql`delete from requests where created_at < now() - interval '7 days'`);
   await db.execute(sql`delete from limits where resets_at < now() - interval '1 day'`);
   await db.execute(sql`delete from model_calls where created_at < now() - interval '90 days'`);
-  return { jobs, armed, sources };
+  return { jobs, armed, sources, nearLimits: await warnAdmins() };
 }, 10);

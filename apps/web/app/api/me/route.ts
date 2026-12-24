@@ -25,6 +25,8 @@ const Change = z
     lang: z.enum(["en", "hi"]).optional(),
     notify: z.boolean().optional(),
     shareOutcomes: z.boolean().optional(),
+    backup: z.boolean().optional(),
+    country: z.enum(["IN", "EU", "US", "other"]).nullable().optional(),
     modelKey: z
       .string()
       .regex(/^gsk_[A-Za-z0-9]{20,200}$/)
@@ -33,7 +35,10 @@ const Change = z
   })
   .strict();
 export const PATCH = forUser(async (x) => {
-  await x.store.saveSettings(await readJson(x.req, Change));
+  const change = await readJson(x.req, Change);
+  await x.store.saveSettings(change);
+  // Turning backup off erases the copies. Leaving them behind would not be what the switch says.
+  if (change.backup === false) await x.store.dropBackups();
   return view(x);
 });
 

@@ -1,9 +1,9 @@
-import type { Lang } from "@owed/core";
 import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Anek_Latin, B612_Mono } from "next/font/google";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { LangProvider } from "../lib/i18n";
+import { pageLang } from "../lib/server/lang";
 import { RegisterWorker } from "../ui/worker";
 import "./globals.css";
 import "./screens.css";
@@ -28,9 +28,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const jar = await cookies();
-  const wanted = jar.get("lang")?.value ?? (await headers()).get("accept-language") ?? "en";
-  const lang: Lang = wanted.startsWith("hi") ? "hi" : "en";
+  const jar = await cookies(),
+    lang = await pageLang();
   const theme = jar.get("theme")?.value;
   return (
     <html

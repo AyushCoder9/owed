@@ -1,14 +1,65 @@
 "use client";
+import { FACTS } from "@owed/core";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, errorText, type Me } from "../../lib/client/api";
 import { auth } from "../../lib/client/auth";
 import { dropAll } from "../../lib/client/originals";
 import { tx, useLang } from "../../lib/i18n";
 import { Icon } from "../../ui/icons";
-import { Ask, Button, CopyButton, Switch } from "../../ui/parts";
+import { Ask, Button, Choices, CopyButton, Switch } from "../../ui/parts";
 import { useMe } from "./shell";
+
+type Device = { token: string; userAgent?: string | null; updatedAt: Date };
+const deviceName = (ua: string) => {
+  const on = /iPhone|iPad/.test(ua) ? "iPhone" : (ua.match(/Android|Mac|Windows|Linux/)?.[0] ?? "?");
+  const by = ua.match(/Edg|OPR|Firefox|Chrome|Safari/)?.[0] ?? "";
+  return `${{ Edg: "Edge", OPR: "Opera" }[by] ?? by} · ${on}`;
+};
+/** Everywhere this account is signed in, with a way to sign the others out. */
+function Devices() {
+  const { t, lang } = useLang();
+  const [list, setList] = useState<Device[] | null>(null);
+  const [here, setHere] = useState<string | null>(null);
+  useEffect(() => {
+    void Promise.all([auth.listSessions(), auth.getSession()]).then(([all, now]) => {
+      setList((all.data as Device[] | null) ?? []);
+      setHere(now.data?.session.token ?? null);
+    });
+  }, []);
+  if (!list?.length) return null;
+  return (
+    <section>
+      <h2 className="wide h3">{t(tx("Signed in on", "यहाँ साइन इन है"))}</h2>
+      <ul className="stack plain" data-testid="devices">
+        {list.map((d) => (
+          <li key={d.token} className="row between">
+            <span>
+              <b>{deviceName(d.userAgent ?? "")}</b>{" "}
+              <span className="small soft">
+                {d.token === here
+                  ? t(tx("This device", "यह डिवाइस"))
+                  : new Date(d.updatedAt).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-GB")}
+              </span>
+            </span>
+            {d.token !== here && (
+              <Button
+                size="small"
+                onPress={async () => {
+                  const r = await auth.revokeSession({ token: d.token });
+                  if (!r.error) setList(list.filter((x) => x.token !== d.token));
+                }}
+              >
+                {t(tx("Sign it out", "साइन आउट करें"))}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function SettingsScreen() {
   const { t } = useLang();
@@ -138,6 +189,45 @@ export function SettingsScreen() {
               </div>
             </>
           )}
+        </div>
+      </section>
+      {!me.guest && <Devices />}
+      <section>
+        <h2 className="wide h3">{t(tx("Your country", "आपका देश"))}</h2>
+        <div className="stack">
+          <Choices
+            label={t(tx("Your country", "आपका देश"))}
+            value={me.settings.country ?? "ask"}
+            onChange={(k) => void save({ country: k === "ask" ? null : k })}
+            options={[
+              { id: "ask", label: t(tx("Ask each time", "हर बार पूछें")) },
+              ...Object.entries(FACTS.place.options).map(([id, label]) => ({ id, label: t(label) })),
+            ]}
+          />
+          <p className="small soft">
+            {t(
+              tx(
+                "New cases start here. You can change it in any case.",
+                "नए मामले यहीं से शुरू होते हैं। हर मामले में बदल सकते हैं।",
+              ),
+            )}
+          </p>
+        </div>
+      </section>
+      <section>
+        <h2 className="wide h3">{t(tx("Page backup", "पन्नों का बैकअप"))}</h2>
+        <div className="stack">
+          <Switch isSelected={me.settings.backup} onChange={(v) => void save({ backup: v })}>
+            {t(tx("Keep encrypted copies of my pages", "मेरे पन्नों की एन्क्रिप्टेड प्रतियाँ रखें"))}
+          </Switch>
+          <p className="small soft">
+            {t(
+              tx(
+                "Off, pages stay on the device you added them from. On, new pages open on every device you sign in to. Turning it off erases the copies.",
+                "बंद हो तो पन्ने उसी डिवाइस पर रहते हैं। चालू हो तो नए पन्ने आपके हर डिवाइस पर खुलते हैं। बंद करने पर प्रतियाँ मिट जाती हैं।",
+              ),
+            )}
+          </p>
         </div>
       </section>
       <section>
